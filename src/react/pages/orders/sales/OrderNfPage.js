@@ -11,6 +11,36 @@ import {useNavigation, useRoute} from '@react-navigation/native'
 import Icon from 'react-native-vector-icons/MaterialIcons'
 import {api} from '@controleonline/ui-common/src/api'
 
+const decodeJson = value => {
+  if (value && typeof value === 'object') return value
+  if (typeof value !== 'string' || !value.trim()) return {}
+  try {
+    const decoded = JSON.parse(value)
+    return typeof decoded === 'string' ? decodeJson(decoded) : decoded || {}
+  } catch {
+    return {}
+  }
+}
+
+// Estado da NF-e automática do Mercado Livre gravado pela API em other_informations.MercadoLivreInvoice
+// (api-platform-integration#148).
+export const AUTO_INVOICE_STATUS = {
+  pending: {label: 'Transmitindo à SEFAZ', tone: 'info'},
+  authorized: {label: 'Autorizada, aguardando envio ao Mercado Livre', tone: 'info'},
+  uploaded: {label: 'Emitida e enviada ao Mercado Livre', tone: 'success'},
+  rejected: {label: 'Rejeitada pela SEFAZ', tone: 'error'},
+  error: {label: 'Não emitida', tone: 'error'},
+  external: {label: 'Envio já tinha NF-e no Mercado Livre', tone: 'success'},
+  faturador: {label: 'Emitida pelo Faturador do Mercado Livre', tone: 'success'},
+  cancelled: {label: 'Cancelada (venda cancelada)', tone: 'warning'},
+}
+
+export const readAutoInvoice = order => {
+  const info = decodeJson(order?.otherInformations ?? order?.other_informations)
+  const state = decodeJson(info?.MercadoLivreInvoice)
+  return state && state.status ? state : null
+}
+
 /**
  * Order NF screen: list existing invoice taxes for the order and emit NFC-e (model 65).
  * Backend: POST /orders/{id}/nfe { model: "65" } → invoice_tax id; download via /invoice_taxes/{id}/download.
@@ -25,6 +55,7 @@ const OrderNfPage = () => {
   const [error, setError] = useState('')
   const [items, setItems] = useState([])
   const [lastEmit, setLastEmit] = useState(null)
+  const [autoInvoice, setAutoInvoice] = useState(null)
 
   const title = useMemo(
     () => global.t?.t('orders', 'title', 'orderNf') || 'Nota fiscal do pedido',
@@ -52,6 +83,12 @@ const OrderNfPage = () => {
             ? res
             : []
       setItems(list)
+      try {
+        const order = await api.get(`/orders/${orderId}`)
+        setAutoInvoice(readAutoInvoice(order))
+      } catch {
+        setAutoInvoice(null)
+      }
     } catch (e) {
       setError(e?.message || String(e))
       setItems([])
@@ -130,6 +167,42 @@ const OrderNfPage = () => {
             <Text style={styles.successText}>
               Cupom emitido · NF #{lastEmit.invoice_number || lastEmit.invoice_tax}
             </Text>
+          </View>
+        ) : null}
+
+        {autoInvoice ? (
+          <View
+            style={[
+              styles.card,
+              AUTO_INVOICE_STATUS[autoInvoice.status]?.tone === 'error' && styles.cardError,
+            ]}>
+            <Text style={styles.cardTitle}>NF-e automática (Mercado Livre)</Text>
+            <Text style={styles.autoStatus}>
+              {AUTO_INVOICE_STATUS[autoInvoice.status]?.label || autoInvoice.status}
+            </Text>
+            {autoInvoice.number ? (
+              <Text style={styles.rowMeta}>
+                NF-e {autoInvoice.number} · série {autoInvoice.serie || '—'}
+                {autoInvoice.environment === '2' ? ' · homologação' : ''}
+              </Text>
+            ) : null}
+            {autoInvoice.key ? <Text style={styles.rowMeta}>Chave {autoInvoice.key}</Text> : null}
+            {autoInvoice.message ? (
+              <Text style={styles.autoMessage}>
+                {autoInvoice.cStat ? `${autoInvoice.cStat} - ` : ''}
+                {autoInvoice.message}
+              </Text>
+            ) : null}
+            {autoInvoice.next_retry_at &&
+            ['rejected', 'error', 'pending', 'authorized'].includes(autoInvoice.status) ? (
+              <Text style={styles.rowMeta}>Nova tentativa a partir de {autoInvoice.next_retry_at}</Text>
+            ) : null}
+            {autoInvoice.cancel?.message ? (
+              <Text style={styles.autoMessage}>{autoInvoice.cancel.message}</Text>
+            ) : null}
+            {autoInvoice.updated_at ? (
+              <Text style={styles.rowMeta}>Atualizado em {autoInvoice.updated_at}</Text>
+            ) : null}
           </View>
         ) : null}
 
@@ -237,6 +310,9 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   cardTitle: {fontSize: 15, fontWeight: '800', color: '#0F172A'},
+  cardError: {borderColor: '#FECACA', backgroundColor: '#FFF7F7'},
+  autoStatus: {fontSize: 14, fontWeight: '700', color: '#0F172A', marginTop: 8},
+  autoMessage: {fontSize: 13, color: '#B91C1C', marginTop: 6},
   cardHint: {fontSize: 12, color: '#64748B', marginTop: 6, marginBottom: 14},
   primaryBtn: {
     backgroundColor: '#0EA5E9',
