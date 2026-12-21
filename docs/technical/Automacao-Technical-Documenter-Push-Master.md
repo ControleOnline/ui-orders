@@ -12,7 +12,7 @@ A automação **não altera código de produto**. Ela apenas:
 
 - resolve ou cria uma issue rastreável a partir dos commits;
 - decide se a trilha de docs deve rodar (`run_docs`);
-- atribui a issue ao Copilot com instruções do papel `technical-documenter` (fonte canônica em `agents-mcp`);
+- atribui a issue ao Copilot com instruções do papel `technical-documenter` (fonte canônica em `agents-brain-community`);
 - em push para `master`, completa o quarteto de gates quando faltam labels de aceite/documentação.
 
 ## Histórico relevante
@@ -31,7 +31,7 @@ A automação **não altera código de produto**. Ela apenas:
 | Módulo | Papel no fluxo |
 | --- | --- |
 | `ui-orders` | Repositório que recebe o push e executa o Manager Worker |
-| `agents-mcp` | Fonte canônica das instruções do papel `technical-documenter` |
+| `agents-brain-community` | Fonte canônica das instruções do papel `technical-documenter` |
 | `app-community` | Referência transversal para `APP_TYPE` / modos de operação do ecossistema |
 
 ## Visão de módulo (`APP_TYPE`)
@@ -67,12 +67,12 @@ O job `manager` (composite `workers/manager`) lê o contexto do push na branch (
 O job `technical-documenter` invoca a composite action, que:
 
 1. adiciona a label `agent:technical-documenter` na issue;
-2. atribui `copilot-swe-agent[bot]` com `agent_assignment` (`target_repo`, `base_branch`, `custom_instructions` apontando **somente** para `agents-mcp`);
+2. atribui `copilot-swe-agent[bot]` com `agent_assignment` (`target_repo`, `base_branch`, `custom_instructions` apontando **somente** para `agents-brain-community`);
 3. comenta que o Manager Worker encaminhou para o papel `technical-documenter`.
 
 Instruções embutidas no assignment **não** duplicam checklist: a fonte canônica é:
 
-- `https://raw.githubusercontent.com/ControleOnline/agents-mcp/master/agents/roles/technical-documenter/agent.md`
+- `https://raw.githubusercontent.com/ControleOnline/agents-brain-community/master/agents/roles/technical-documenter/agent.md`
 - `agents/skills/shared/operations/copilot-cooperation.md`
 - `agents/skills/by-role/technical-documenter/README.md`
 
@@ -88,7 +88,7 @@ Jobs `master-qa` / `master-security` completam gaps restantes via composites cor
 
 ### 4. Finalização pelo papel technical-documenter
 
-O agent (Copilot ou runner) processa a issue, publica/atualiza documentação (wiki prioritária + fallback versionado quando aplicável) e aplica `agent:technical-documenter:done` conforme o contrato do papel em `agents-mcp`.
+O agent (Copilot ou runner) processa a issue, publica/atualiza documentação (wiki prioritária + fallback versionado quando aplicável) e aplica `agent:technical-documenter:done` conforme o contrato do papel em `agents-brain-community`.
 
 ## Fluxo resumido
 
@@ -99,7 +99,7 @@ flowchart TD
   C --> D{run_docs?}
   D -->|Sim| E[Job technical-documenter]
   E --> F[Composite: label + assign Copilot + agent_assignment]
-  F --> G[Agent technical-documenter em agents-mcp]
+  F --> G[Agent technical-documenter em agents-brain-community]
   G --> H[agent:technical-documenter:done]
   C --> I{run_gates e master?}
   I -->|Sim| J[master-gates: completa quarteto se faltar]
@@ -112,7 +112,7 @@ flowchart TD
 
 - transforma push sem rastreabilidade documental em issue processável (via Manager);
 - reaproveita issues já citadas nos commits quando existirem;
-- centraliza as instruções do `technical-documenter` em `agents-mcp` (sem checklist local no assignment);
+- centraliza as instruções do `technical-documenter` em `agents-brain-community` (sem checklist local no assignment);
 - em `master`, reforça o quarteto (QA / Security / docs / developer) quando labels de aceite ainda faltam.
 
 ### O que este fluxo **não** deve fazer
@@ -126,7 +126,7 @@ flowchart TD
 ## Operação e manutenção
 
 - Mudança de labels ou do contrato de assignment: atualizar a composite `workers/technical-documenter` e esta página.
-- Mudança de quando `run_docs` é true: ver lógica em `workers/manager` (agents-mcp + composite local).
+- Mudança de quando `run_docs` é true: ver lógica em `workers/manager` (agents-brain-community + composite local).
 - Branch padrão da org permanece `master` (não `main`); `base_branch` no assignment segue a saída do Manager.
 - Toda mudança material deste fluxo deve ser refletida nesta página e, quando fizer sentido, na Home/Sidebar da wiki do módulo.
 
@@ -139,6 +139,6 @@ flowchart TD
 | Composite technical-documenter | https://github.com/ControleOnline/ui-orders/blob/master/.github/actions/workers/technical-documenter/action.yml |
 | Issue de documentação automática (legado) | https://github.com/ControleOnline/ui-orders/issues/13 |
 | Commit legado de origem | https://github.com/ControleOnline/ui-orders/commit/958465e64744993527f038e2184a70591a4371a7 |
-| Papel canônico `technical-documenter` | https://raw.githubusercontent.com/ControleOnline/agents-mcp/master/agents/roles/technical-documenter/agent.md |
+| Papel canônico `technical-documenter` | https://raw.githubusercontent.com/ControleOnline/agents-brain-community/master/agents/roles/technical-documenter/agent.md |
 | Wiki principal do app | https://github.com/ControleOnline/app-community/wiki |
 | Visões do app (`APP_TYPE`) | https://github.com/ControleOnline/app-community/blob/master/MODOS_OPERACAO.md |
