@@ -13,6 +13,8 @@ import BottomCart from '@controleonline/ui-orders/src/react/components/cart/Bott
 import OrderMarketplaceOverlayHost from '../components/OrderMarketplaceOverlayHost'
 import OrderSummaryModal from '../components/OrderSummaryModal'
 import OrderFinancialDetailsModal from '../components/OrderFinancialDetailsModal'
+import OrderMercadoLivreFinance from '../components/OrderMercadoLivreFinance'
+import { isMercadoLivreOrder } from '@controleonline/ui-orders/src/react/services/mercadoLivreOrderFinance'
 import OrderAttachmentManager from '../components/OrderAttachmentManager'
 import OrderDetailsAssignmentModals from './OrderDetailsAssignmentModals'
 import { InlineLoadingText } from './InlineLoadingText'
@@ -190,7 +192,17 @@ export default function OrderDetailsView(p) {
         order={orderIdentitySource}
         isKds
         orderHeaderProps={orderHeaderActionProps}
-        content={renderInvoiceListOnly('details')}
+        content={
+          <>
+            {renderInvoiceListOnly('details')}
+            {isMercadoLivreOrder(orderIdentitySource) ? (
+              <OrderMercadoLivreFinance
+                orderId={orderIdentitySource?.id}
+                companyId={currentCompany?.id}
+              />
+            ) : null}
+          </>
+        }
       />
       <OrderAttachmentManager
         visible={attachmentsVisible}
