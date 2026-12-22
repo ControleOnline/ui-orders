@@ -52,3 +52,20 @@ it('uses configured colors in table and cards with no fixed status fallback', ()
   expect(column.compactStatusColor({status: {status: 'closed'}}, theme)).toBe('#aabbcc');
   expect(resolveOrderHistoryStatusColor({status: 'unknown'}, theme)).toBe('#778899');
 });
+
+it('shows the warehouse next to the channel, apart from the status, and falls back to the logistic modality', () => {
+  global.t = {t: (_scope, _kind, key) => key};
+  const {getOrderWarehouseLabel} = require('../../../../react/pages/orders/orderHistoryHelpers');
+  const shipment = shipmentInfo => JSON.stringify({MercadoLivreShipment: shipmentInfo});
+  expect(getOrderWarehouseLabel({otherInformations: shipment({logistic_type: 'fulfillment', warehouse: {name: 'Full Mercado Livre'}})})).toBe('Full Mercado Livre');
+  expect(getOrderWarehouseLabel({otherInformations: {MercadoLivreShipment: {logistic_type: 'fulfillment'}}})).toBe('Full');
+  expect(getOrderWarehouseLabel({otherInformations: shipment({logistic_type: 'self_service'})})).toBe('Flex');
+  expect(getOrderWarehouseLabel({otherInformations: 'not json'})).toBe('');
+  expect(getOrderWarehouseLabel({})).toBe('');
+  let tree;
+  renderer.act(() => {tree = renderer.create(React.createElement(Card, {order: {id: 74586, app: 'Mercado Livre', orderType: 'sale', status: {status: 'paid'}, otherInformations: shipment({logistic_type: 'fulfillment', warehouse: {name: 'Full Mercado Livre'}})}}));});
+  const texts = tree.root.findAllByType('Text').map(t => String(t.props.children));
+  expect(texts).toContain('paid');
+  expect(texts.join(' ')).toContain('Full Mercado Livre');
+  renderer.act(() => tree.unmount());
+});
