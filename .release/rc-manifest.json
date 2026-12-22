@@ -1,25 +1,26 @@
 {
-  "version": "1.3.61",
+  "version": "1.3.62",
   "rc": 1,
-  "branch": "rc/1.3.61-rc.1",
+  "branch": "rc/1.3.62-rc.1",
   "baseMaster": "27ee2af5d81d5dcfb473d3a2d70d2b609dde7715",
-  "baseTag": "v1.3.60",
+  "baseTag": "v1.3.61",
   "tasks": [
-    406
+    407
   ],
   "taskRepository": "ControleOnline/api-platform-integration",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-orders": "618ccde13b42e05c0a0391dafd4cf8208cb6a4bf"
+    "ControleOnline/ui-orders": "64a3ec55442fe0ef42ad573e669169eee1d6e4ee"
   },
   "integration": [
     {
-      "task": 406,
-      "source": "task-406 @0536d04 (cherry-pick -x; PR #91 em dev)",
-      "result": "618ccde13b42e05c0a0391dafd4cf8208cb6a4bf"
+      "task": 407,
+      "source": "task-407 @2c007aa (cherry-pick -x; PR #93 em dev)",
+      "result": "64a3ec55442fe0ef42ad573e669169eee1d6e4ee"
     }
   ],
   "validation": {
-    "rc1": "Card do pedido mostra o depósito de origem/modalidade separado do status (api-platform-integration#406). Staging (rc/1.3.60-rc.1) + cherry-pick -x apenas do commit da task."
-  }
+    "rc1": "Lucro e financeiro do pedido Mercado Livre na tela de detalhes financeiros (api-platform-integration#407). Staging (rc/1.3.61-rc.1) + cherry-pick -x apenas do commit da task e package.json 1.3.62."
+  },
+  "preserves": "rc/1.3.61-rc.1 (staging: api-platform-integration#406)"
 }
