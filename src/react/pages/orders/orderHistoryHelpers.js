@@ -39,6 +39,33 @@ export const resolveDateRangeFilter = value => {
   return { after: dateRange?.after || '', before: dateRange?.before || '' };
 };
 
+const MARKETPLACE_LOGISTIC_LABELS = {
+  fulfillment: 'Full', self_service: 'Flex', xd_drop_off: 'Agência', cross_docking: 'Coleta', drop_off: 'Correios',
+};
+
+const parseOtherInformations = value => {
+  if (!value) return {};
+  if (typeof value === 'object') return value;
+  try {
+    const parsed = JSON.parse(String(value));
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+/**
+ * Where the sale ships from, apart from the status (api-platform-integration#406): the warehouse recorded on the
+ * Mercado Livre shipment, or the logistic modality (Full, Flex...) while no warehouse is linked. '' when unknown.
+ */
+export const getOrderWarehouseLabel = order => {
+  const shipment = parseOtherInformations(order?.otherInformations)?.MercadoLivreShipment;
+  if (!shipment || typeof shipment !== 'object') return '';
+  const warehouse = normalizeText(shipment.warehouse?.name);
+  if (warehouse) return warehouse;
+  return MARKETPLACE_LOGISTIC_LABELS[String(shipment.logistic_type || '').toLowerCase()] || '';
+};
+
 export const getEntityId = entity => {
   if (!entity) return null;
   if (typeof entity === 'number' || typeof entity === 'string') {
