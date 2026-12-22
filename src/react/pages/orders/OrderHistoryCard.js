@@ -5,7 +5,7 @@ import {Text, TouchableOpacity, View, StyleSheet} from 'react-native';
 import useDefaultTableTheme from '@controleonline/ui-default/src/react/components/table/useDefaultTableTheme';
 import OrderIdentityLabel from '../../components/OrderIdentityLabel';
 import Formatter from '@controleonline/ui-common/src/utils/formatter';
-import { getEntityId, getPeopleLabel } from './orderHistoryHelpers';
+import { getEntityId, getOrderWarehouseLabel, getPeopleLabel } from './orderHistoryHelpers';
 
 export default function OrderHistoryCard({order, openRow, onOpenOrder, purchaseSuppliersById}) {
   const {themeColors: c} = useDefaultTableTheme(null, 'compact');
@@ -18,6 +18,7 @@ export default function OrderHistoryCard({order, openRow, onOpenOrder, purchaseS
   const supplierId = getEntityId(order?.client);
   const client = getPeopleLabel(order?.client) || purchaseSuppliersById?.[supplierId] || 'Sem cliente';
   const type = ({sale: 'Venda', purchase: 'Compra', transfer: 'Transferência', loss: 'Perda', cart: 'Carrinho', tab: 'Comanda', table: 'Mesa', stamp: 'Carimbo'})[order?.orderType] || global.t?.t('orders', 'orderType', order?.orderType) || order?.orderType || '';
+  const warehouse = getOrderWarehouseLabel(order);
   const channel = typeof order?.app === 'object' ? order.app.name || order.app.label : order?.app;
   const date = order?.orderDate || order?.alterDate;
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Abrir pedido ${order.id}`} activeOpacity={0.85}
@@ -26,7 +27,7 @@ export default function OrderHistoryCard({order, openRow, onOpenOrder, purchaseS
       <View style={[s.status, {borderColor: statusColor, backgroundColor: /^#[0-9a-f]{6}$/i.test(statusColor) ? statusColor + '10' : c.cardBackground}]}><Text style={[s.statusText, {color: statusColor}]}>{statusLabel}</Text></View>
     </View>
     <Text style={[s.client, {color: text}]} numberOfLines={1}>{client}</Text>
-    <Text style={[s.meta, {color: muted}]} numberOfLines={1}>{[channel, type].filter(Boolean).join(' · ')}</Text>
+    <Text style={[s.meta, {color: muted}]} numberOfLines={1}>{[channel, type, warehouse].filter(Boolean).join(' · ')}</Text>
     <View style={s.bottom}><Text style={[s.meta, {color: muted}]}>{date ? Formatter.formatDateYmdTodmY(date, !/T00:00:00| 00:00:00/.test(date)).replace(/(\d{2}:\d{2}):\d{2}/, '$1') : '—'}</Text>
       <Text style={[s.price, {color: text}]}>{Formatter.formatMoney(order?.price || 0)}</Text>
     </View>
