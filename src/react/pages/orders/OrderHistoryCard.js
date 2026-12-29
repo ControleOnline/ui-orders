@@ -28,7 +28,7 @@ export default function OrderHistoryCard({order, openRow, onOpenOrder, purchaseS
   const warehouse = getOrderWarehouseLabel(order);
   const channel = isPurchase ? getPurchaseChannelLabel(order) : typeof order?.app === 'object' ? order.app.name || order.app.label : order?.app;
   const itemsCount = Array.isArray(order?.orderProducts) ? order.orderProducts.length : null;
-  const itemsLabel = itemsCount ? `${itemsCount} ${global.t?.t('orders', 'label', itemsCount === 1 ? 'item' : 'items')}` : '';
+  const itemsLabel = itemsCount ? `${itemsCount} ${global.t?.t('orders', 'label', itemsCount === 1 ? 'purchaseItem' : 'purchaseItems')}` : '';
   const date = order?.orderDate || order?.alterDate;
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Abrir pedido ${order.id}`} activeOpacity={0.85}
     style={{width:'100%'}} onPress={openRow || (() => onOpenOrder?.(order))}>
