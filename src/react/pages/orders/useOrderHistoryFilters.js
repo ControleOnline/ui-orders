@@ -9,11 +9,11 @@ import {
 /**
  * Owns historyFilters state + store setFilters with anti-loop guards (React #185).
  */
-export default function useOrderHistoryFilters({ orderActions, statusItems, operationalSingleItem = false }) {
+export default function useOrderHistoryFilters({ orderActions, statusItems, operationalSingleItem = false, orderTypeFilter = 'sale' }) {
   const setFiltersRef = useRef(orderActions?.setFilters);
   setFiltersRef.current = orderActions?.setFilters;
 
-  const [historyFilters, setHistoryFilters] = useState(() => operationalSingleItem ? {} : buildDefaultHistoryFilters());
+  const [historyFilters, setHistoryFilters] = useState(() => operationalSingleItem ? {} : buildDefaultHistoryFilters(orderTypeFilter));
   const historyFiltersRef = useRef(historyFilters);
   historyFiltersRef.current = historyFilters;
 
@@ -42,9 +42,10 @@ export default function useOrderHistoryFilters({ orderActions, statusItems, oper
   );
 
   useEffect(() => {
-    const next = operationalSingleItem ? {} : buildDefaultHistoryFilters();
+    // Each tab opens on its own default period (purchases: last 90 days, ui-orders#98).
+    const next = operationalSingleItem ? {} : buildDefaultHistoryFilters(orderTypeFilter);
     setHistoryFilters(next);historyFiltersRef.current=next;setFiltersRef.current?.(next);
-  }, [operationalSingleItem]);
+  }, [operationalSingleItem, orderTypeFilter]);
 
   useEffect(() => {
     setHistoryFilters(current => {

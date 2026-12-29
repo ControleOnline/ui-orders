@@ -1,7 +1,14 @@
 import {resolveOrderHistoryStatusColor} from './orderHistoryStatusColor';
 import {app_type} from '@appType';
 import { getDateRange } from '@controleonline/ui-common/src/react/utils/dateRangeFilter';
-import { resolveHistoryOrderTypeQuery } from '@controleonline/ui-orders/src/react/utils/orderHistoryQuery';
+import {
+  PURCHASE_CHANNEL_OPTIONS,
+  resolveHistoryCompanyPartyKey,
+  resolveHistoryDefaultPeriod,
+  resolveHistoryOrderTypeQuery,
+  resolvePurchaseChannel,
+  resolvePurchaseSupplier,
+} from '@controleonline/ui-orders/src/react/utils/orderHistoryQuery';
 
 export const ORDER_TYPE_FILTER_KEYS = new Set(['sale', 'purchase', 'transfer', 'loss']);
 export const SIMPLE_TAB_KEYS = new Set(['transfer', 'loss']);
@@ -10,9 +17,24 @@ export const ORDER_HISTORY_TABLE_PREFERENCE_KEY = 'order-history-page';
 
 export const normalizeText = value => String(value || '').trim();
 
-export const buildDefaultHistoryFilters = () => ({
-  alterDate: { shortcut: 'today', customRange: { from: '', to: '' } },
+export const buildDefaultHistoryFilters = (orderTypeFilter = 'sale') => ({
+  alterDate: { shortcut: resolveHistoryDefaultPeriod({ orderTypeFilter }), customRange: { from: '', to: '' } },
 });
+
+const translateOrderLabel = key => normalizeText(global.t?.t('orders', 'label', key));
+
+/** Purchase channel label ("Compra manual", "Compra estimada"), or the raw app when it is not a purchase channel. */
+export const getPurchaseChannelLabel = order => {
+  const channel = resolvePurchaseChannel(order);
+  if (channel) return translateOrderLabel(channel.labelKey);
+  return normalizeText(typeof order?.app === 'object' ? order?.app?.name || order?.app?.label : order?.app);
+};
+
+/** Supplier label of a purchase row; pending suppliers show the translated "Fornecedor a definir". */
+export const getPurchaseSupplierLabel = (order, suppliersById) => {
+  const supplier = resolvePurchaseSupplier(order, suppliersById);
+  return { ...supplier, text: supplier.pending ? translateOrderLabel('supplierPending') : supplier.label };
+};
 
 export const buildExternalColumnsSignature = columns =>
   (Array.isArray(columns) ? columns : [])
@@ -23,6 +45,7 @@ export const buildExternalColumnsSignature = columns =>
       column?.label || '', column?.compactLabel || '', column?.compactFilter === true ? '1' : '0',
       column?.list ? '1' : '0',
       column?.emptyOptionLabel || '', column?.compactStatusColors ? '1' : '0',
+      column?.historyTab || '',
     ].join(':'))
     .join('|');
 
@@ -135,7 +158,7 @@ export const buildHistoryRequestParams = ({
 }) => {
   if (!currentCompanyId) return null;
   const query = {
-    provider: `/people/${currentCompanyId}`,
+    [resolveHistoryCompanyPartyKey({ orderTypeFilter })]: `/people/${currentCompanyId}`,
     orderType: resolveHistoryOrderTypeQuery({ orderTypeFilter }),
   };
   if (singleItemMode && appType === 'POS' && orderTypeFilter === 'sale') {
@@ -176,12 +199,33 @@ export const buildStatusOptions = statusItems => {
     }, []);
 };
 
-export const configureOrderHistoryColumns = ({ columns, showAdvancedFilters, orderTypeFilter, allChannelLabel }) =>
+// Channel filter exists on sales and purchases (ui-orders#98); transfers and losses have no channel.
+const hasChannelFilter = orderTypeFilter => orderTypeFilter === 'sale' || orderTypeFilter === 'purchase';
+
+const buildPurchaseChannelList = () =>
+  PURCHASE_CHANNEL_OPTIONS.map(option => ({ value: option.value, label: translateOrderLabel(option.labelKey) || option.value }));
+
+export const configureOrderHistoryColumns = ({ columns, showAdvancedFilters, orderTypeFilter, allChannelLabel, purchaseSuppliersRef }) =>
   (columns || []).map(column => {
     const fieldName = column?.name || column?.key;
-    column = {...column, compactFilter: showAdvancedFilters && ['app', 'status', 'orderDate', 'alterDate'].includes(fieldName) && !(fieldName === 'app' && orderTypeFilter !== 'sale') && !(fieldName === 'status' && SIMPLE_TAB_KEYS.has(orderTypeFilter)), compactLabel: ({id: 'Pedido', app: 'Canal', orderType: 'Tipo', status: 'Status', client: orderTypeFilter === 'purchase' ? 'Fornecedor' : 'Cliente', orderDate: 'Compra', alterDate: 'Atualização', price: 'Valor'})[fieldName] || column.compactLabel};
+    const isPurchase = orderTypeFilter === 'purchase';
+    // Configured columns go back to the store; always derive each tab from the original definition so purchase
+    // overrides (channel list, supplier format, hidden type) never leak into the sale/transfer/loss tabs.
+    const baseColumn = column?.historyBase || column;
+    column = {...baseColumn, historyBase: baseColumn, historyTab: orderTypeFilter, compactFilter: showAdvancedFilters && ['app', 'status', 'orderDate', 'alterDate'].includes(fieldName) && !(fieldName === 'app' && !hasChannelFilter(orderTypeFilter)) && !(fieldName === 'status' && SIMPLE_TAB_KEYS.has(orderTypeFilter)), compactLabel: ({id: 'Pedido', app: 'Canal', orderType: 'Tipo', status: 'Status', client: isPurchase ? 'Fornecedor' : 'Cliente', orderDate: isPurchase ? 'Data' : 'Compra', alterDate: 'Atualização', price: 'Valor'})[fieldName] || baseColumn.compactLabel};
     if (fieldName === 'app') {
-      return { ...column, externalFilter: showAdvancedFilters && orderTypeFilter === 'sale', emptyOptionLabel: allChannelLabel, label: 'channel' };
+      const appColumn = { ...column, externalFilter: showAdvancedFilters && hasChannelFilter(orderTypeFilter), emptyOptionLabel: allChannelLabel, label: 'channel' };
+      return isPurchase
+        ? { ...appColumn, list: buildPurchaseChannelList(), formatList: value => value, format: (_value, _column, row) => getPurchaseChannelLabel(row) }
+        : appColumn;
+    }
+    // The purchase "client" is the company itself: the supplier column shows the provider instead. Labels resolved
+    // later (usePurchaseSupplierLabels) are read through the ref, so the column objects stay stable.
+    if (fieldName === 'client' && isPurchase) {
+      return { ...column, externalFilter: false, sortField: 'provider.name', format: (_value, _column, row) => getPurchaseSupplierLabel(row, purchaseSuppliersRef?.current).text };
+    }
+    if (fieldName === 'orderType' && isPurchase) {
+      return { ...column, externalFilter: false, show: false };
     }
     if (fieldName === 'status') {
       return { ...column, compactStatusColors: true, compactStatusColor: (row, themeColors) => resolveOrderHistoryStatusColor(row?.status, themeColors), externalFilter: showAdvancedFilters && !SIMPLE_TAB_KEYS.has(orderTypeFilter), emptyOptionLabel: allChannelLabel, list: 'status/getItems' };
