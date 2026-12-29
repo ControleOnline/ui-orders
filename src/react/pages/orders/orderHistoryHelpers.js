@@ -9,6 +9,7 @@ import {
   resolvePurchaseChannel,
   resolvePurchaseSupplier,
 } from '@controleonline/ui-orders/src/react/utils/orderHistoryQuery';
+import { translatePurchaseLabel } from '@controleonline/ui-orders/src/react/utils/purchaseLabels';
 
 export const ORDER_TYPE_FILTER_KEYS = new Set(['sale', 'purchase', 'transfer', 'loss']);
 export const SIMPLE_TAB_KEYS = new Set(['transfer', 'loss']);
@@ -21,7 +22,7 @@ export const buildDefaultHistoryFilters = (orderTypeFilter = 'sale') => ({
   alterDate: { shortcut: resolveHistoryDefaultPeriod({ orderTypeFilter }), customRange: { from: '', to: '' } },
 });
 
-const translateOrderLabel = key => normalizeText(global.t?.t('orders', 'label', key));
+const translateOrderLabel = key => normalizeText(translatePurchaseLabel(key));
 
 /** Purchase channel label ("Compra manual", "Compra estimada"), or the raw app when it is not a purchase channel. */
 export const getPurchaseChannelLabel = order => {
@@ -212,7 +213,7 @@ export const configureOrderHistoryColumns = ({ columns, showAdvancedFilters, ord
     // Configured columns go back to the store; always derive each tab from the original definition so purchase
     // overrides (channel list, supplier format, hidden type) never leak into the sale/transfer/loss tabs.
     const baseColumn = column?.historyBase || column;
-    column = {...baseColumn, historyBase: baseColumn, historyTab: orderTypeFilter, compactFilter: showAdvancedFilters && ['app', 'status', 'orderDate', 'alterDate'].includes(fieldName) && !(fieldName === 'app' && !hasChannelFilter(orderTypeFilter)) && !(fieldName === 'status' && SIMPLE_TAB_KEYS.has(orderTypeFilter)), compactLabel: ({id: 'Pedido', app: 'Canal', orderType: 'Tipo', status: 'Status', client: isPurchase ? 'Fornecedor' : 'Cliente', orderDate: isPurchase ? 'Data' : 'Compra', alterDate: 'Atualização', price: 'Valor'})[fieldName] || baseColumn.compactLabel};
+    column = {...baseColumn, historyBase: baseColumn, historyTab: orderTypeFilter, compactFilter: showAdvancedFilters && ['app', 'status', 'orderDate', 'alterDate'].includes(fieldName) && !(fieldName === 'app' && !hasChannelFilter(orderTypeFilter)) && !(fieldName === 'status' && SIMPLE_TAB_KEYS.has(orderTypeFilter)), compactLabel: ({id: 'Pedido', app: 'Canal', orderType: 'Tipo', status: 'Status', client: isPurchase ? translateOrderLabel('supplier') : 'Cliente', orderDate: isPurchase ? translateOrderLabel('purchaseDate') : 'Compra', alterDate: 'Atualização', price: 'Valor'})[fieldName] || baseColumn.compactLabel};
     if (fieldName === 'app') {
       const appColumn = { ...column, externalFilter: showAdvancedFilters && hasChannelFilter(orderTypeFilter), emptyOptionLabel: allChannelLabel, label: 'channel' };
       return isPurchase
