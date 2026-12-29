@@ -7,8 +7,9 @@ export default function usePurchaseSupplierLabels(orders, peopleActions) {
   useEffect(() => {
     const missing = [...new Set(
       (orders || []).filter(o => o?.orderType === 'purchase').map(o => {
-        const id = getEntityId(o?.client);
-        if (!id || getPeopleLabel(o?.client) || Object.prototype.hasOwnProperty.call(purchaseSuppliersById, id) || loadingRef.current.has(id)) return null;
+        // The purchase supplier is the provider; the client is the company itself (ui-orders#98).
+        const id = getEntityId(o?.provider);
+        if (!id || getPeopleLabel(o?.provider) || Object.prototype.hasOwnProperty.call(purchaseSuppliersById, id) || loadingRef.current.has(id)) return null;
         return id;
       }).filter(Boolean),
     )];
