@@ -42,6 +42,7 @@ const PrinterButton = ({
   const {
     canSelectPrinter,
     closePrinterModal,
+    describePrinter,
     handlePrint,
     handleSelectPrinter,
     isModalVisible,
@@ -69,9 +70,7 @@ const PrinterButton = ({
     } else if (label) {
       resolvedLabel = label;
     } else if (selectedPrinter?.alias) {
-      resolvedLabel = `${global.t?.t('orders', 'button', 'print') || 'Imprimir'} (${selectedPrinter.alias} • ${getDeviceTypeLabel(
-        selectedPrinter?.type,
-      )})`;
+      resolvedLabel = `${global.t?.t('orders', 'button', 'print') || 'Imprimir'} (${selectedPrinter.alias} • ${describePrinter(selectedPrinter).label})`;
     } else {
       resolvedLabel = global.t?.t('orders', 'button', 'print') || 'Imprimir';
     }
@@ -82,7 +81,7 @@ const PrinterButton = ({
       style={styles.printButton.printerItem}
       onPress={() => handleSelectPrinter(item)}>
       <Text style={styles.printButton.printerText}>
-        {`${getPrinterLabel(item)} (${getDeviceTypeLabel(item?.type)})`}
+        {`${getPrinterLabel(item)} (${getDeviceTypeLabel(item?.type)}) • ${describePrinter(item).label}`}
       </Text>
     </TouchableOpacity>
   );
