@@ -1,11 +1,13 @@
 {
   "name": "@controleonline/ui-orders",
-  "version": "1.3.65",
+  "version": "1.3.66",
   "author": "Controle Online",
   "description": "Controle Online Quotations Quasar UI Component",
   "license": "MIT",
   "main": "src/react/index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "node --test src/tests/react/utils/orderHistoryQuery.test.js src/tests/react/utils/purchaseLabels.test.js"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/ControleOnline/ui-orders"

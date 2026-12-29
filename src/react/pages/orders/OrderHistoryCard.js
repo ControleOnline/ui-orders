@@ -7,6 +7,7 @@ import OrderIdentityLabel from '../../components/OrderIdentityLabel';
 import Formatter from '@controleonline/ui-common/src/utils/formatter';
 import { getEntityId, getOrderWarehouseLabel, getPeopleLabel, getPurchaseChannelLabel, getPurchaseSupplierLabel } from './orderHistoryHelpers';
 import { isEstimatedPurchase } from '../../utils/orderHistoryQuery';
+import { translatePurchaseLabel } from '../../utils/purchaseLabels';
 
 export default function OrderHistoryCard({order, openRow, onOpenOrder, purchaseSuppliersById}) {
   const {themeColors: c} = useDefaultTableTheme(null, 'compact');
@@ -22,13 +23,14 @@ export default function OrderHistoryCard({order, openRow, onOpenOrder, purchaseS
   const supplier = isPurchase ? getPurchaseSupplierLabel(order, purchaseSuppliersById) : null;
   const clientId = getEntityId(order?.client);
   const client = isPurchase ? supplier.text : getPeopleLabel(order?.client) || purchaseSuppliersById?.[clientId] || 'Sem cliente';
-  const warning = c.warning || c.iconWarning || '#B45309';
+  // Theme tokens only (no hex literal): the warning color, or the primary when the theme has no warning.
+  const warning = c.warning || c.primary;
   const estimated = isEstimatedPurchase(order);
   const type = ({sale: 'Venda', purchase: 'Compra', transfer: 'Transferência', loss: 'Perda', cart: 'Carrinho', tab: 'Comanda', table: 'Mesa', stamp: 'Carimbo'})[order?.orderType] || global.t?.t('orders', 'orderType', order?.orderType) || order?.orderType || '';
   const warehouse = getOrderWarehouseLabel(order);
   const channel = isPurchase ? getPurchaseChannelLabel(order) : typeof order?.app === 'object' ? order.app.name || order.app.label : order?.app;
   const itemsCount = Array.isArray(order?.orderProducts) ? order.orderProducts.length : null;
-  const itemsLabel = itemsCount ? `${itemsCount} ${global.t?.t('orders', 'label', itemsCount === 1 ? 'purchaseItem' : 'purchaseItems')}` : '';
+  const itemsLabel = itemsCount ? `${itemsCount} ${translatePurchaseLabel(itemsCount === 1 ? 'purchaseItem' : 'purchaseItems')}` : '';
   const date = order?.orderDate || order?.alterDate;
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Abrir pedido ${order.id}`} activeOpacity={0.85}
     style={{width:'100%'}} onPress={openRow || (() => onOpenOrder?.(order))}>
@@ -39,13 +41,13 @@ export default function OrderHistoryCard({order, openRow, onOpenOrder, purchaseS
     {isPurchase ? <View style={s.detail}>
       {/* Purchase tab: channel · items · location, without repeating "Compra"; estimated shows once, as a tag. */}
       {estimated ? <View style={[s.tag, {borderColor: warning}]}><Text style={[s.tagText, {color: warning}]} numberOfLines={1}>{channel}</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={global.t?.t('orders', 'label', 'estimatedPurchaseHelp')}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={translatePurchaseLabel('estimatedPurchaseHelp')}
           hitSlop={{top: 14, bottom: 14, left: 14, right: 14}} onPress={() => setShowEstimatedHelp(value => !value)}>
           <Text style={[s.tagHelp, {color: warning, borderColor: warning}]}>?</Text>
         </TouchableOpacity></View> : null}
       <Text style={[s.meta, {color: muted}]} numberOfLines={1}>{[estimated ? '' : channel, itemsLabel, warehouse].filter(Boolean).join(' · ')}</Text>
     </View> : <Text style={[s.meta, {color: muted}]} numberOfLines={1}>{[channel, type, warehouse].filter(Boolean).join(' · ')}</Text>}
-    {estimated && showEstimatedHelp ? <Text style={[s.meta, {color: muted}]}>{global.t?.t('orders', 'label', 'estimatedPurchaseHelp')}</Text> : null}
+    {estimated && showEstimatedHelp ? <Text style={[s.meta, {color: muted}]}>{translatePurchaseLabel('estimatedPurchaseHelp')}</Text> : null}
     <View style={s.bottom}><Text style={[s.meta, {color: muted}]}>{date ? Formatter.formatDateYmdTodmY(date, !/T00:00:00| 00:00:00/.test(date)).replace(/(\d{2}:\d{2}):\d{2}/, '$1') : '—'}</Text>
       <Text style={[s.price, {color: text}]}>{Formatter.formatMoney(order?.price || 0)}</Text>
     </View>
