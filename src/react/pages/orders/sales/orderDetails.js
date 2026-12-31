@@ -394,6 +394,7 @@ const OrderDetails = ({ route, navigation }) => {
     isWaiterMode,
     handleOrderLogistics,
     handleOrderNf,
+    handleOpenFinancialDetails,
     handleOrderAttachments,
     handleOrderTools,
     handleOrderLogs,

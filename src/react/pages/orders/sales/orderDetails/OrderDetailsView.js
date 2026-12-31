@@ -50,7 +50,6 @@ export default function OrderDetailsView(p) {
     renderKdsMobileContent,
     orderSummaryData,
     modalBottomInset,
-    mobileBottomCartOffset,
     mobileOrderBottomSpacing,
     showBarcodeInput,
     isPosSelfServiceOperationMode,
@@ -271,44 +270,43 @@ export default function OrderDetailsView(p) {
               </View>
             </>
           )}
-
-          {shouldShowMobilePaymentBar && (
-            <BottomCart
-              bottomOffset={mobileBottomCartOffset}
-              actionLabel={primaryActionLabel}
-              actionIcon={primaryActionIcon}
-              actionDisabled={primaryActionDisabled}
-              collapsePayableWhenPaid={false}
-              paymentPendingAmount={hasMarketplaceIntegration ? 0 : localPendingAmount}
-              paymentPendingLabel={global.t?.t('orders', 'label', 'pending') || 'Pendente'}
-              paymentPaidLabel={global.t?.t('orders', 'label', 'paid') || 'Paga'}
-              paidDetailsLabel={global.t?.t('orders', 'button', 'details') || 'Detalhes'}
-              paidOrderAmount={localOrderTotal}
-              paidOrderLabel={
-                hasMarketplaceIntegration
-                  ? 'Valor do pedido'
-                  : global.t?.t('orders', 'label', 'localTotal') || 'Total do pedido'
-              }
-              paidReceivedAmount={localReceivedAmount}
-              paidReceivedLabel={
-                hasMarketplaceIntegration
-                  ? 'Valor do pagamento'
-                  : global.t?.t('orders', 'label', 'paid') || 'Recebido'
-              }
-              onActionPress={handlePrimaryAction}
-              onPaidDetailsPress={handleOpenFinancialDetails}
-              showPaidBreakdown={!isWaiterMode}
-              waiterOrderAmount={localOrderTotal}
-              waiterOrderLabel={global.t?.t('orders', 'label', 'orderLaunch') || 'Lançamento'}
-              showActionButton={isWaiterMode
-                ? primaryActionMode === 'produce' && !!item?.id && !isLocallyTerminalOrder
-                : shouldRenderOrderDetailsPaymentAction({canAddOrderPayment})}
-              showPayableBadge={false}
-              variant={isWaiterMode ? 'waiter-order' : 'payment-status'}
-            />
-          )}
-
         </View>
+      )}
+      {/* Footer in the normal flow, below the scrollable content (ui-orders#102). */}
+      {shouldShowMobilePaymentBar && !isLoading && item && !error && (
+        <BottomCart
+          inline
+          actionLabel={primaryActionLabel}
+          actionIcon={primaryActionIcon}
+          actionDisabled={primaryActionDisabled}
+          collapsePayableWhenPaid={false}
+          paymentPendingAmount={hasMarketplaceIntegration ? 0 : localPendingAmount}
+          paymentPendingLabel={global.t?.t('orders', 'label', 'pending') || 'Pendente'}
+          paymentPaidLabel={global.t?.t('orders', 'label', 'paid') || 'Paga'}
+          paidDetailsLabel={global.t?.t('orders', 'button', 'details') || 'Detalhes'}
+          paidOrderAmount={localOrderTotal}
+          paidOrderLabel={
+            hasMarketplaceIntegration
+              ? 'Valor do pedido'
+              : global.t?.t('orders', 'label', 'localTotal') || 'Total do pedido'
+          }
+          paidReceivedAmount={localReceivedAmount}
+          paidReceivedLabel={
+            hasMarketplaceIntegration
+              ? 'Valor do pagamento'
+              : global.t?.t('orders', 'label', 'paid') || 'Recebido'
+          }
+          onActionPress={handlePrimaryAction}
+          onPaidDetailsPress={handleOpenFinancialDetails}
+          showPaidBreakdown={!isWaiterMode}
+          waiterOrderAmount={localOrderTotal}
+          waiterOrderLabel={global.t?.t('orders', 'label', 'orderLaunch') || 'Lançamento'}
+          showActionButton={isWaiterMode
+            ? primaryActionMode === 'produce' && !!item?.id && !isLocallyTerminalOrder
+            : shouldRenderOrderDetailsPaymentAction({canAddOrderPayment})}
+          showPayableBadge={false}
+          variant={isWaiterMode ? 'waiter-order' : 'payment-status'}
+        />
       )}
     </SafeAreaView>
   );
