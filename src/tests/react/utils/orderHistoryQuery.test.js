@@ -11,6 +11,7 @@ const {
   resolveHistoryCompanyPartyKey,
   resolveHistoryDefaultPeriod,
   resolveHistoryOrderTypeQuery,
+  resolveOrderPartyName,
   resolvePurchaseChannel,
   resolvePurchaseSupplier,
 } = require('../../../react/utils/orderHistoryQuery');
@@ -80,4 +81,17 @@ test('purchase supplier comes from the provider, never from the client', () => {
     resolvePurchaseSupplier({client: company, provider: {id: 77, name: 'Fornecedor a definir'}}),
     {id: 77, label: '', pending: true},
   );
+});
+
+test('order party is the provider on purchases and the client on the other orders', () => {
+  const order = {client: {id: 1, name: 'Company'}, provider: {id: 2, name: 'Supplier'}};
+  assert.equal(resolveOrderPartyName({...order, orderType: 'purchase'}, 'Pending'), 'Supplier');
+  assert.equal(resolveOrderPartyName({...order, order_type: 'purchase'}, 'Pending'), 'Supplier');
+  assert.equal(resolveOrderPartyName({...order, orderType: 'sale'}, 'Pending'), 'Company');
+});
+
+test('purchase party never falls back to the company when the supplier is missing', () => {
+  const order = {orderType: 'purchase', client: {id: 1, name: 'Company'}};
+  assert.equal(resolveOrderPartyName(order, 'Pending'), 'Pending');
+  assert.equal(resolveOrderPartyName({...order, provider: '/people/2'}, 'Pending'), '');
 });

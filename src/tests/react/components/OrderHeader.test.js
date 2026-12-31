@@ -135,6 +135,22 @@ describe('OrderHeader', () => {
     expect(status.color).toBe('#c10015')
   })
 
+  it('shows the supplier, not the company, on a purchase order', () => {
+    global.__orderCardHeaderProps = null
+
+    ReactDOMServer.renderToStaticMarkup(
+      React.createElement(OrderHeader, {
+        order: {
+          orderType: 'purchase',
+          client: {id: 1, name: 'Company'},
+          provider: {id: 2, name: 'Supplier'},
+        },
+      }),
+    )
+
+    expect(global.__orderCardHeaderProps.dateText).toBe('Supplier')
+  })
+
   it('falls back to status.status when realStatus is absent', () => {
     const status = resolveDisplayedOrderStatus({
       status: {
