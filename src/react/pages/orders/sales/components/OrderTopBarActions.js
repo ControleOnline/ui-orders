@@ -10,6 +10,7 @@ export const ORDER_TOP_BAR_ACTIONS = Object.freeze({
     TOOLS: 'tools',
     LOGS: 'logs',
     NF: 'nf',
+    INVOICES: 'invoices',
 });
 
 const OrderTopBarActions = ({
@@ -28,6 +29,8 @@ const OrderTopBarActions = ({
     onPressTools = null,
     onPressLogs = null,
     onPressNf = null,
+    onPressInvoices = null,
+    invoicesDisabled = false,
     logisticsDisabled = false,
     attachmentsDisabled = false,
     toolsDisabled = false,
@@ -46,6 +49,10 @@ const OrderTopBarActions = ({
     const shouldShowLogsAction = visibleButtons.has(ORDER_TOP_BAR_ACTIONS.LOGS);
     const shouldShowNfAction =
         visibleButtons.has(ORDER_TOP_BAR_ACTIONS.NF) && !isTvDisplay;
+    const shouldShowInvoicesAction =
+        visibleButtons.has(ORDER_TOP_BAR_ACTIONS.INVOICES) && !isTvDisplay;
+    const resolvedInvoicesDisabled =
+        invoicesDisabled || typeof onPressInvoices !== 'function';
     const resolvedLogisticsDisabled =
         logisticsDisabled || typeof onPressLogistics !== 'function';
     const resolvedAttachmentsDisabled =
@@ -68,6 +75,21 @@ const OrderTopBarActions = ({
                     printerSelection={printerSelection}
                     disabled={printDisabled}
                 />
+            ) : null}
+
+            {shouldShowInvoicesAction ? (
+                <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={global.t?.t('orders', 'button', 'invoices') || 'Faturas'}
+                    onPress={onPressInvoices}
+                    style={[
+                        iconButtonStyle,
+                        resolvedInvoicesDisabled ? iconButtonDisabledStyle : null,
+                    ]}
+                    disabled={resolvedInvoicesDisabled}
+                >
+                    <Icon name="request-quote" size={20} color={iconColor} />
+                </TouchableOpacity>
             ) : null}
 
             {shouldShowNfAction ? (

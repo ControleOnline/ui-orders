@@ -2237,6 +2237,7 @@ export const inlineStyle_2181_30 = {
 
 export const inlineStyle_2712_14 = {
   flex: 1,
+  minHeight: 0,
 };
 
 export const inlineStyle_2718_20 = {

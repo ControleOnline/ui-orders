@@ -68,11 +68,6 @@ export default function useOrderDetailsBootstrap({ route, navigation }) {
     ).trim() !== ''
   const isKds = Boolean(route.params?.kds && hasKdsOrigin)
   const isTvDisplay = String(route.params?.displayType || '').toLowerCase() === 'tv'
-  const shouldShowMobilePaymentBar = shouldRenderOrderDetailsPaymentBar({
-    useUnifiedKdsLayout,
-    isKds,
-    isTvDisplay,
-  })
   const { showError, showSuccess } = useMessage()
   const [detailsModalVisible, setDetailsModalVisible] = useState(false)
   const [financialDetailsVisible, setFinancialDetailsVisible] = useState(false)
@@ -230,6 +225,13 @@ export default function useOrderDetailsBootstrap({ route, navigation }) {
     isTerminalOrderStatus(orderParam?.status?.realStatus)
   const isPurchaseOrder = String(item?.orderType || orderParam?.orderType || '').toLowerCase() === 'purchase'
   const shouldShowOrderPartyDetails = isPurchaseOrder || isDeviceDeliveryEnabled
+  const shouldShowMobilePaymentBar = shouldRenderOrderDetailsPaymentBar({
+    useUnifiedKdsLayout,
+    isKds,
+    isTvDisplay,
+    order: item,
+    fallbackOrder: orderParam,
+  })
   const localOrderTypeKey = resolveEditableOrderType(item?.orderType || orderParam?.orderType || '')
 
   return {

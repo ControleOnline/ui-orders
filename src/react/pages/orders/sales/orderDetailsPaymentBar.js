@@ -1,10 +1,15 @@
 import {getLinkedOrderContext} from '@controleonline/ui-orders/src/react/utils/linkedOrderContext'
+import {canOrderShowPaymentBar} from '../../../utils/orderPaymentBarVisibility'
 
 export const shouldRenderOrderDetailsPaymentBar = ({
   useUnifiedKdsLayout,
   isKds,
   isTvDisplay,
-}) => Boolean(useUnifiedKdsLayout && !isKds && !isTvDisplay)
+  order,
+  fallbackOrder,
+}) =>
+  Boolean(useUnifiedKdsLayout && !isKds && !isTvDisplay) &&
+  canOrderShowPaymentBar(order, fallbackOrder)
 
 export const shouldRenderOrderDetailsInlineTotal = ({
   displayAmount = 0,
