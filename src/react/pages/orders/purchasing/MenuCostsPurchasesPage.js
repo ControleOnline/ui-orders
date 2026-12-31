@@ -663,7 +663,7 @@ export default function MenuCostsPurchasesPage({navigation}) {
             {
               label: 'Fornecedor',
               value: resolvePurchaseSupplierLabel(selectedOrder),
-              helper: selectedOrder?.client?.document || selectedOrder?.client?.alias || 'Vínculo comercial',
+              helper: selectedOrder?.provider?.name || 'Vínculo comercial',
             },
             {
               label: 'Documento',

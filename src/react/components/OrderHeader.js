@@ -9,6 +9,8 @@ import {getOrderChannelLabel, getOrderChannelLogo} from '@assets/ppc/channels'
 
 import OrderCardHeader from './OrderCardHeader'
 import createStyles from './OrderHeader.styles'
+import {resolveOrderPartyName} from '../utils/orderHistoryQuery'
+import {translatePurchaseLabel} from '../utils/purchaseLabels'
 
 const normalizeText = value => String(value || '').trim()
 const buildOrderHeaderPalette = themeColors => ({
@@ -30,7 +32,7 @@ const buildOrderHeaderPalette = themeColors => ({
 const resolveOrderType = order =>
   normalizeText(order?.orderType || order?.order_type).toLowerCase()
 const resolveOrderCustomerLabel = order =>
-  normalizeText(order?.client?.name)
+  resolveOrderPartyName(order, translatePurchaseLabel('supplierPending'))
 const resolveOrderMainOrderExternalCode = order =>
   normalizeText(order?.mainOrder?.externalCode)
 
@@ -240,6 +242,7 @@ const OrderHeader = ({
       metaText,
       order,
       order?.client?.name,
+      order?.provider,
       order?.mainOrder?.externalCode,
     ],
   )

@@ -8,6 +8,8 @@ import {
 } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialIcons'
 import { InlineLoadingText } from './InlineLoadingText'
+import {resolveOrderPartyName} from '../../../../utils/orderHistoryQuery'
+import {translatePurchaseLabel} from '../../../../utils/purchaseLabels'
 
 /**
  * KDS / mobile order layout content for OrderDetails.
@@ -48,6 +50,14 @@ export default function OrderDetailsKdsContent({
   selectedOrderClientIri,
   showBaseOrderObservationCard,
 }) {
+  // On a purchase the client is the company itself: the supplier is the provider (ui-orders#98).
+  const purchaseSupplierName = isPurchaseOrder
+    ? resolveOrderPartyName(
+      {orderType: 'purchase', provider: item?.provider?.name ? item.provider : orderParam?.provider || item?.provider},
+      translatePurchaseLabel('supplierPending'),
+    )
+    : ''
+
   return (
 <ScrollView
   contentContainerStyle={[
@@ -67,7 +77,7 @@ export default function OrderDetailsKdsContent({
           <Text style={localStyles.mobileInfoLabel}>{isPurchaseOrder ? global.t?.t('orders', 'label', 'supplier') : global.t?.t('orders', 'label', 'customer')}</Text>
           <Text style={localStyles.mobileInfoTitle}>
             {isPurchaseOrder
-              ? (item?.client?.alias || item?.client?.name || orderParam?.client?.alias || orderParam?.client?.name || global.t?.t('orders', 'message', 'supplierNotInformed'))
+              ? (purchaseSupplierName || global.t?.t('orders', 'message', 'supplierNotInformed'))
               : (orderCustomerName || global.t?.t('orders', 'message', 'customerNotIdentified'))
             }
           </Text>

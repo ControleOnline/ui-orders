@@ -87,3 +87,17 @@ export const resolvePurchaseSupplier = (order, suppliersById = {}) => {
   const pending = !label || label.toLowerCase() === SUPPLIER_PLACEHOLDER_NAME;
   return {id, label: pending ? '' : label, pending};
 };
+
+/**
+ * Name of the other party of an order, as seen by the company: the `client` on sales and the supplier (`provider`)
+ * on purchases, where the `client` is the company itself (ui-orders#98).
+ */
+export const resolveOrderPartyName = (order, pendingSupplierLabel = '') => {
+  if (normalizeText(order?.orderType || order?.order_type).toLowerCase() !== 'purchase') {
+    return normalizeText(order?.client?.name);
+  }
+  const supplier = resolvePurchaseSupplier(order);
+  if (!supplier.pending) return supplier.label;
+  // A supplier serialized without a name (IRI only) is unknown here, not undefined: show nothing.
+  return supplier.id && !peopleLabel(order?.provider) ? '' : pendingSupplierLabel;
+};
