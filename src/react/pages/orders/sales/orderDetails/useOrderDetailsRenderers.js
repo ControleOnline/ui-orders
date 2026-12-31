@@ -11,9 +11,13 @@ import OrderInvoices from '../OrderInvoices'
 import { buildOrderSummaryData } from './buildOrderSummaryData'
 import Formatter from '@controleonline/ui-common/src/utils/formatter'
 import {resolveOrderTopBarButtons} from './resolveOrderTopBarButtons'
+import {translateOrderText} from '../../../../utils/orderDetailsPresentation'
 
 export default function useOrderDetailsRenderers(p) {
   const {
+    ContentComponent = OrderDetailsKdsContent,
+    purchaseSupplier,
+    localOrderTotal,
     canMutateOrderProducts,
     confirmRemoveItemId,
     setConfirmRemoveItemId,
@@ -256,7 +260,7 @@ export default function useOrderDetailsRenderers(p) {
 
   const orderPageTitle = useUnifiedKdsLayout
     ? ''
-    : global.t?.t('orders', 'title', 'order') || 'Pedido'
+    : translateOrderText('title', 'order', 'Pedido')
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -434,7 +438,9 @@ export default function useOrderDetailsRenderers(p) {
     Formatter,
   })
   const renderKdsMobileContent = () => (
-    <OrderDetailsKdsContent
+    <ContentComponent
+      purchaseSupplier={purchaseSupplier}
+      localOrderTotal={localOrderTotal}
       localStyles={localStyles}
       ppcColors={ppcColors}
       mobileOrderBottomSpacing={mobileOrderBottomSpacing}

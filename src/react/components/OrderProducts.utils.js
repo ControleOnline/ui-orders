@@ -617,7 +617,7 @@ export const buildOrderProductCards = (orderProducts, {
 
     const quantity = Number(item?.quantity || 0)
     const unitPrice = toMoney(item?.unitPrice ?? item?.value ?? item?.price)
-    const totalPrice = toMoney(item?.total ?? resolveOrderProductTotal(item))
+    const totalPrice = toMoney(resolveOrderProductTotal(item))
 
     const entry = {
       id: itemEntityId || `${card.key}-${resolvedGroupKey}-${order}`,
@@ -941,7 +941,7 @@ export const buildOrderProductCards = (orderProducts, {
     card.observation = getNodeObservation(item) || card.observation
     card.quantity = quantity
     card.unitPrice = unitPrice > 0 ? unitPrice : card.unitPrice
-    card.totalPrice = toMoney(item?.total ?? resolveOrderProductTotal(item))
+    card.totalPrice = toMoney(resolveOrderProductTotal(item))
     card.itemColor = resolveEntryColor(item, fallbackColor, resolveItemColor)
     card.queuePresentation = resolveOrderProductQueuePresentation(item)
 

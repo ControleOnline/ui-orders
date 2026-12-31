@@ -10,6 +10,13 @@ import {
 import {useNavigation, useRoute} from '@react-navigation/native'
 import Icon from 'react-native-vector-icons/MaterialIcons'
 import {api} from '@controleonline/ui-common/src/api'
+import PurchaseInvoiceTaxList from '../purchase/PurchaseInvoiceTaxList'
+import {isPurchaseOrderType, translateOrderText} from '../../../utils/orderDetailsPresentation'
+import {withTimeout} from '../../../utils/purchaseInvoiceTax'
+
+const REQUEST_TIMEOUT_MS = 30000
+const TIMEOUT_MESSAGE = 'A consulta demorou demais. Tente novamente.'
+const request = url => withTimeout(api.get(url.path, url.options), REQUEST_TIMEOUT_MS, TIMEOUT_MESSAGE)
 
 const decodeJson = value => {
   if (value && typeof value === 'object') return value
@@ -42,7 +49,7 @@ export const readAutoInvoice = order => {
 }
 
 /**
- * Order NF screen: list existing invoice taxes for the order and emit NFC-e (model 65).
+ * Order NF screen. Sales: list the invoice taxes and emit NFC-e (model 65). Purchases: only the supplier NF-e.
  * Backend: POST /orders/{id}/nfe { model: "65" } → invoice_tax id; download via /invoice_taxes/{id}/download.
  */
 const OrderNfPage = () => {
@@ -56,10 +63,16 @@ const OrderNfPage = () => {
   const [items, setItems] = useState([])
   const [lastEmit, setLastEmit] = useState(null)
   const [autoInvoice, setAutoInvoice] = useState(null)
+  const [orderType, setOrderType] = useState(String(route?.params?.orderType || ''))
+  const isPurchase = isPurchaseOrderType({orderType})
+  // Unknown type shows no emission action: a purchase never issues NFC-e.
+  const canEmit = Boolean(orderType) && !isPurchase
 
   const title = useMemo(
-    () => global.t?.t('orders', 'title', 'orderNf') || 'Nota fiscal do pedido',
-    [],
+    () => isPurchase
+      ? translateOrderText('title', 'purchaseInvoices', 'Notas fiscais')
+      : translateOrderText('title', 'orderNf', 'Nota fiscal do pedido'),
+    [isPurchase],
   )
 
   const load = useCallback(async () => {
@@ -72,8 +85,9 @@ const OrderNfPage = () => {
     setError('')
     try {
       // order_invoice_taxes filtered by order — API Platform collection
-      const res = await api.get('/order_invoice_taxes', {
-        params: { order: orderId, itemsPerPage: 50 },
+      const res = await request({
+        path: '/order_invoice_taxes',
+        options: {params: {order: orderId, itemsPerPage: 50}},
       })
       const list = Array.isArray(res?.['hydra:member'])
         ? res['hydra:member']
@@ -84,10 +98,13 @@ const OrderNfPage = () => {
             : []
       setItems(list)
       try {
-        const order = await api.get(`/orders/${orderId}`)
+        const order = await request({path: `/orders/${orderId}`})
+        setOrderType(String(order?.orderType || ''))
         setAutoInvoice(readAutoInvoice(order))
-      } catch {
+      } catch (orderError) {
         setAutoInvoice(null)
+        // Without the order type the screen cannot tell which actions apply: offer a retry.
+        if (!route?.params?.orderType) setError(orderError?.message || TIMEOUT_MESSAGE)
       }
     } catch (e) {
       setError(e?.message || String(e))
@@ -95,7 +112,7 @@ const OrderNfPage = () => {
     } finally {
       setLoading(false)
     }
-  }, [orderId])
+  }, [orderId, route?.params?.orderType])
 
   useEffect(() => {
     load()
@@ -206,6 +223,7 @@ const OrderNfPage = () => {
           </View>
         ) : null}
 
+        {canEmit ? (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Emitir cupom fiscal (NFC-e)</Text>
           <Text style={styles.cardHint}>
@@ -226,12 +244,23 @@ const OrderNfPage = () => {
             )}
           </Pressable>
         </View>
+        ) : null}
 
         <Text style={styles.sectionTitle}>Notas vinculadas</Text>
-        {items.length === 0 && !loading ? (
-          <Text style={styles.empty}>Nenhuma NF vinculada a este pedido.</Text>
+        {items.length === 0 && !loading && !error ? (
+          <Text style={styles.empty}>
+            {isPurchase
+              ? 'Nenhuma nota fiscal do fornecedor vinculada a esta compra.'
+              : 'Nenhuma NF vinculada a este pedido.'}
+          </Text>
         ) : null}
-        {items.map((row, idx) => {
+        {error && !loading ? (
+          <Pressable accessibilityRole="button" onPress={load} style={styles.secondaryBtn}>
+            <Text style={styles.secondaryBtnText}>Tentar de novo</Text>
+          </Pressable>
+        ) : null}
+        {isPurchase ? <PurchaseInvoiceTaxList links={items} styles={styles} /> : null}
+        {(isPurchase ? [] : items).map((row, idx) => {
           const tax = row?.invoiceTax || row?.invoice_tax || {}
           const taxId = tax?.id || tax
           const number = tax?.invoiceNumber || tax?.invoice_number || '—'

@@ -1,3 +1,7 @@
+import {resolveOrderPartyName} from '../../../../utils/orderHistoryQuery'
+import {isPurchaseOrderType, translateOrderText} from '../../../../utils/orderDetailsPresentation'
+import {translatePurchaseLabel} from '../../../../utils/purchaseLabels'
+
 export const buildOrderSummaryData = ({
   orderIdentitySource,
   hasMarketplaceIntegration,
@@ -21,8 +25,19 @@ export const buildOrderSummaryData = ({
   marketplaceSummary,
   formatOrderDateTime,
   Formatter,
-}) => ({
-  title: global.t?.t('orders', 'title', 'orderSummary'),
+}) => {
+  const isPurchase = isPurchaseOrderType(orderIdentitySource || item || orderParam)
+  // On a purchase the client is the company itself: show the supplier, without the client's data.
+  const showClient = shouldShowOrderPartyDetails && !isPurchase
+  const supplierName = isPurchase
+    ? resolveOrderPartyName(
+      {orderType: 'purchase', provider: item?.provider?.name ? item.provider : orderParam?.provider || item?.provider},
+      translatePurchaseLabel('supplierPending'),
+    )
+    : ''
+
+  return {
+  title: translateOrderText('title', 'orderSummary', 'Resumo do pedido'),
   base: {
     order: orderIdentitySource,
     cards: hasMarketplaceIntegration
@@ -30,24 +45,23 @@ export const buildOrderSummaryData = ({
       : [
           {
             key: 'application',
-            label: global.t?.t('orders', 'label', 'application'),
+            label: translateOrderText('label', 'application', 'Aplicativo'),
             value: orderAppLabel || '-',
           },
           {
             key: 'local-status',
-            label: global.t?.t('orders', 'label', 'localStatus'),
+            label: translateOrderText('label', 'localStatus', 'Status'),
             value: translatedLocalStatusLabel || '-',
           },
           {
             key: 'local-real-status',
             label:
-              global.t?.t('orders', 'label', 'localRealStatus') ||
-              'Real status local',
+              translateOrderText('label', 'localRealStatus', 'Situação'),
             value: translatedLocalRealStatusLabel || '-',
           },
           {
             key: 'payments',
-            label: global.t?.t('orders', 'title', 'payments') || 'Pagamentos',
+            label: translateOrderText('title', 'payments', 'Pagamentos'),
             value: localInvoiceCards.length,
           },
         ],
@@ -56,19 +70,18 @@ export const buildOrderSummaryData = ({
       : [
           {
             key: 'created-at',
-            label: global.t?.t('orders', 'label', 'createdAt'),
+            label: translateOrderText('label', 'createdAt', 'Criado em'),
             value: formatOrderDateTime(resolvedOrderDateValue),
           },
           {
             key: 'updated-at',
-            label: global.t?.t('orders', 'label', 'updatedAt'),
+            label: translateOrderText('label', 'updatedAt', 'Atualizado em'),
             value: formatOrderDateTime(item?.alterDate || resolvedOrderDateValue),
           },
           {
             key: 'local-order-id',
             label:
-              global.t?.t('orders', 'label', 'localOrderNumber') ||
-              'Pedido interno',
+              translateOrderText('label', 'localOrderNumber', 'Pedido interno'),
             value: item?.id || orderParam?.id || '-',
           },
           {
@@ -76,24 +89,29 @@ export const buildOrderSummaryData = ({
             label: localDisplayLabel,
             value: Formatter.formatMoney(localDisplayAmount || 0),
           },
-          shouldShowOrderPartyDetails && !!orderCustomerName && {
+          isPurchase && {
+            key: 'supplier',
+            label: translatePurchaseLabel('supplier'),
+            value: supplierName || translatePurchaseLabel('supplierPending'),
+          },
+          showClient && !!orderCustomerName && {
             key: 'customer',
-            label: global.t?.t('orders', 'label', 'customer'),
+            label: translateOrderText('label', 'customer', 'Cliente'),
             value: orderCustomerName,
           },
-          shouldShowOrderPartyDetails && !!orderCustomerPhone && {
+          showClient && !!orderCustomerPhone && {
             key: 'customer-phone',
-            label: global.t?.t('orders', 'label', 'phone'),
+            label: translateOrderText('label', 'phone', 'Telefone'),
             value: orderCustomerPhone,
           },
-          shouldShowOrderPartyDetails && !!orderCustomerDocument && {
+          showClient && !!orderCustomerDocument && {
             key: 'customer-document',
             label: orderCustomerDocumentLabel,
             value: orderCustomerDocument,
           },
           shouldShowOrderAddress && !!localOrderAddressParts.primary && {
             key: 'address',
-            label: global.t?.t('orders', 'label', 'delivery'),
+            label: translateOrderText('label', 'delivery', 'Entrega'),
             value: localOrderAddressParts.primary,
           },
           ...summaryInformationEntries,
@@ -102,4 +120,5 @@ export const buildOrderSummaryData = ({
   tabs: [],
   primaryAction: null,
   marketplace: marketplaceSummary?.summary,
-})
+  }
+}

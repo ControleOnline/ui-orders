@@ -8,6 +8,7 @@ import Formatter from '@controleonline/ui-common/src/utils/formatter';
 import { getEntityId, getOrderWarehouseLabel, getPeopleLabel, getPurchaseChannelLabel, getPurchaseSupplierLabel } from './orderHistoryHelpers';
 import { isEstimatedPurchase } from '../../utils/orderHistoryQuery';
 import { translatePurchaseLabel } from '../../utils/purchaseLabels';
+import { nonBreakingMoney } from '../../utils/orderDetailsPresentation';
 
 export default function OrderHistoryCard({order, openRow, onOpenOrder, purchaseSuppliersById}) {
   const {themeColors: c} = useDefaultTableTheme(null, 'compact');
@@ -49,7 +50,7 @@ export default function OrderHistoryCard({order, openRow, onOpenOrder, purchaseS
     </View> : <Text style={[s.meta, {color: muted}]} numberOfLines={1}>{[channel, type, warehouse].filter(Boolean).join(' · ')}</Text>}
     {estimated && showEstimatedHelp ? <Text style={[s.meta, {color: muted}]}>{translatePurchaseLabel('estimatedPurchaseHelp')}</Text> : null}
     <View style={s.bottom}><Text style={[s.meta, {color: muted}]}>{date ? Formatter.formatDateYmdTodmY(date, !/T00:00:00| 00:00:00/.test(date)).replace(/(\d{2}:\d{2}):\d{2}/, '$1') : '—'}</Text>
-      <Text style={[s.price, {color: text}]}>{Formatter.formatMoney(order?.price || 0)}</Text>
+      <Text style={[s.price, {color: text}]} numberOfLines={1}>{nonBreakingMoney(Formatter.formatMoney(order?.price || 0))}</Text>
     </View>
     </DefaultEntityCard>
   </TouchableOpacity>;
@@ -70,6 +71,6 @@ const s = StyleSheet.create({
   tagHelp: {fontSize: 11, fontWeight: '700', borderWidth: 1, borderRadius: 8, width: 16, height: 16, lineHeight: 14, textAlign: 'center'},
   meta: {fontSize: 12, flexShrink: 1},
   bottom: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 2},
-  price: {fontSize: 16, fontWeight: '700'},
+  price: {fontSize: 16, fontWeight: '700', flexGrow: 1, textAlign: 'right'},
   open: {fontSize: 12, marginTop: 5},
 });

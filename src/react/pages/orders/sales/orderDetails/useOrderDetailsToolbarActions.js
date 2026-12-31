@@ -17,6 +17,7 @@ export default function useOrderDetailsToolbarActions({
   topBarOrderId,
   itemId,
   orderParamId,
+  orderType,
 }) {
   const handleOpenFinancialDetails = useCallback(async () => {
     setFinancialDetailsVisible(true)
@@ -109,8 +110,9 @@ export default function useOrderDetailsToolbarActions({
 
     navigation.navigate('OrderNfPage', {
       id: topBarOrderId,
+      ...(orderType ? {orderType} : {}),
     })
-  }, [navigation, topBarOrderId])
+  }, [navigation, orderType, topBarOrderId])
 
   return {
     handleOpenFinancialDetails,
