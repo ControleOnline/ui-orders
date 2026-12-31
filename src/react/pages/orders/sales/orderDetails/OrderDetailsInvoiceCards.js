@@ -1,3 +1,4 @@
+import {translateOrderText} from '../../../../utils/orderDetailsPresentation'
 import React from 'react'
 import { Text, View, TouchableOpacity } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialIcons'
@@ -41,30 +42,29 @@ return (
             const invoiceInfoCards = [
               {
                 key: 'type',
-                label: global.t?.t('orders', 'label', 'invoiceType') || 'Tipo',
+                label: translateOrderText('label', 'invoiceType', 'Tipo'),
                 value: invoiceCard.kindLabel,
               },
               {
                 key: 'paymentType',
                 label:
-                  global.t?.t('orders', 'label', 'paymentMethod') ||
-                  'Forma de pagamento',
+                  translateOrderText('label', 'paymentMethod', 'Forma de pagamento'),
                 value: invoiceCard.paymentTypeLabel,
               },
               {
                 key: 'description',
-                label: global.t?.t('orders', 'label', 'description') || 'Descrição',
+                label: translateOrderText('label', 'description', 'Descrição'),
                 value: invoiceCard.descriptionLabel,
                 wide: true,
               },
               {
                 key: 'payer',
-                label: global.t?.t('orders', 'label', 'payer') || 'Pagador',
+                label: translateOrderText('label', 'payer', 'Pagador'),
                 value: invoiceCard.payerLabel,
               },
               {
                 key: 'receiver',
-                label: global.t?.t('orders', 'label', 'receiver') || 'Recebedor',
+                label: translateOrderText('label', 'receiver', 'Recebedor'),
                 value: invoiceCard.receiverLabel,
               },
             ].filter(detail => detail.value)

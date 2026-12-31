@@ -3,6 +3,7 @@ import Formatter from '@controleonline/ui-common/src/utils/formatter'
 import { formatHumanLabel } from '@controleonline/ui-common/src/react/utils/entityDisplay'
 import { resolveMarketplaceAppLabel } from '@controleonline/ui-orders/src/react/utils/orderIdentity'
 import { app_type } from '@appType'
+import {translateOrderText} from '../../../../utils/orderDetailsPresentation'
 
 export default function useOrderDetailsSummaryLabels({
   orderAdditionalInfoEntries,
@@ -19,12 +20,9 @@ export default function useOrderDetailsSummaryLabels({
   routeOrderId,
 }) {
   const localInvoicesEmptyText =
-    global.t?.t('orders', 'message', 'noInvoicesLinkedToOrder') ||
-    'Nenhuma invoice vinculada a este pedido.'
+    translateOrderText('message', 'noInvoicesLinkedToOrder', 'Nenhuma fatura vinculada a este pedido.')
   const localInvoicesSectionTitle =
-    global.t?.t('orders', 'label', 'payment') ||
-    global.t?.t('orders', 'title', 'payments') ||
-    'Pagamentos'
+    translateOrderText('label', 'payment', translateOrderText('title', 'payments', 'Pagamentos'))
   const shouldShowPreparationTime = !isTerminalOrder && !!orderWaitingLabel
   const summaryInformationEntries = (() => {
     const entries = orderAdditionalInfoEntries.map(entry => ({

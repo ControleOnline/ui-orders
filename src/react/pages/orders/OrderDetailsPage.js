@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useStore} from '@store'
 import OrderIdentityLabel from '@controleonline/ui-orders/src/react/components/OrderIdentityLabel'
 import SaleOrderDetails from '@controleonline/ui-orders/src/react/pages/orders/sales/orderDetails'
+import PurchaseOrderDetails from '@controleonline/ui-orders/src/react/pages/orders/purchase/PurchaseOrderDetails'
 import OrderLogisticsPage from '@controleonline/ui-logistic/src/react/pages/orders/OrderLogisticsPage'
 import DefaultErrors from '@controleonline/ui-default/src/react/components/errors/DefaultErrors'
 import StateStore from '@controleonline/ui-common/src/react/components/StateStore'
@@ -260,7 +261,10 @@ export default function OrderDetailsPage({navigation, route}) {
     return <StateStore mode="display" loading="Carregando pedido..." />
   }
 
-  const Screen = screenType === 'delivery' ? OrderLogisticsPage : SaleOrderDetails
+  const Screen = {
+    delivery: OrderLogisticsPage,
+    purchase: PurchaseOrderDetails,
+  }[screenType] || SaleOrderDetails
 
   return <Screen navigation={navigation} route={screenRoute} />
 }

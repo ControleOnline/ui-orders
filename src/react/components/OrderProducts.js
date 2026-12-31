@@ -14,6 +14,11 @@ import {
   isOrderProductChecked,
   normalizeOrderProductQuantity,
 } from './OrderProducts.utils'
+import {
+  formatPurchaseLine,
+  isPurchaseOrderType,
+  nonBreakingMoney,
+} from '../utils/orderDetailsPresentation'
 
 const REMOVAL_COLOR = '#c10015'
 const ADDITION_COLOR = '#059669'
@@ -531,7 +536,7 @@ const OrderProducts = ({
           !isRootZero
         const shouldShowRootPricing =
           showPricing &&
-          card.unitPrice > 0 &&
+          (card.unitPrice > 0 || (isPurchaseOrderType(order) && card.totalPrice > 0)) &&
           (!compactTreeEnabled || depth === 0)
         const shouldShowCompactChildPrice =
           compactTreeEnabled &&
@@ -695,7 +700,7 @@ const OrderProducts = ({
                             sharedStyles.imageQuantityBadge,
                             depth > 0 && sharedStyles.imageQuantityBadgeChild,
                           ]}>
-                          <Text style={[
+                          <Text numberOfLines={1} style={[
                             sharedStyles.imageQuantityBadgeText,
                             depth > 0 && sharedStyles.imageQuantityBadgeTextChild,
                           ]}>
@@ -789,12 +794,17 @@ const OrderProducts = ({
 
                         {shouldShowRootPricing && (
                           <View style={[sharedStyles.priceRow, styles.priceRow]}>
-                            <Text style={styles.subText}>
-                              {Formatter.formatMoney(card.unitPrice)} / un
-                            </Text>
-                            <Text style={styles.subText}>
-                              {Formatter.formatMoney(card.totalPrice || 0)}
-                            </Text>
+                            {(isPurchaseOrderType(order)
+                              ? formatPurchaseLine(card, value => Formatter.formatMoney(value))
+                              : [
+                                  `${nonBreakingMoney(Formatter.formatMoney(card.unitPrice))} / un`,
+                                  nonBreakingMoney(Formatter.formatMoney(card.totalPrice || 0)),
+                                ]
+                            ).map((text, position) => (
+                              <Text key={position} style={styles.subText} numberOfLines={1}>
+                                {text}
+                              </Text>
+                            ))}
                           </View>
                         )}
                       </View>

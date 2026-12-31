@@ -1,3 +1,4 @@
+import {translateOrderText} from '../../../utils/orderDetailsPresentation'
 import React from 'react'
 import {Text, View} from 'react-native'
 
@@ -84,7 +85,7 @@ const OrderInvoices = ({
     return (
       <View style={localStyles.detailsLoadingState}>
         <Text style={localStyles.detailsLoadingText}>
-          {global.t?.t('orders', 'label', 'loading') || 'Carregando financeiro...'}
+          {translateOrderText('label', 'loading', 'Carregando financeiro...')}
         </Text>
       </View>
     )
@@ -107,7 +108,7 @@ const OrderInvoices = ({
       return (
         <View style={localStyles.detailsLoadingState}>
           <Text style={localStyles.detailsLoadingText}>
-            {global.t?.t('orders', 'label', 'loading') || 'Carregando invoices...'}
+            {translateOrderText('label', 'loading', 'Carregando faturas...')}
           </Text>
         </View>
       )
@@ -123,7 +124,7 @@ const OrderInvoices = ({
       {showFinancialSections && !!localFinancialLines.length && (
         <View style={localStyles.detailsSection}>
           <Text style={localStyles.detailsSectionTitle}>
-            {global.t?.t('orders', 'title', 'payments') || 'Financeiro'}
+            {translateOrderText('title', 'payments', 'Financeiro')}
           </Text>
           {renderDetailsLines(localFinancialLines, localStyles)}
         </View>
@@ -133,8 +134,7 @@ const OrderInvoices = ({
         <View style={localStyles.detailsSection}>
           <Text style={localStyles.detailsSectionTitle}>
             {marketplaceSummary.summary?.financeTitle ||
-              global.t?.t('orders', 'title', 'payments') ||
-              'Financeiro da integracao'}
+              translateOrderText('title', 'payments', 'Financeiro da integracao')}
           </Text>
           {renderDetailsLines(marketplaceFinancialLines, localStyles)}
         </View>
@@ -143,7 +143,7 @@ const OrderInvoices = ({
       {showFinancialSections && !!marketplaceDeliveryPaymentLines.length && (
         <View style={localStyles.detailsSection}>
           <Text style={localStyles.detailsSectionTitle}>
-            {global.t?.t('orders', 'label', 'paymentMethod') || 'Cobranca'}
+            {translateOrderText('label', 'paymentMethod', 'Cobrança')}
           </Text>
           {renderDetailsLines(marketplaceDeliveryPaymentLines, localStyles)}
         </View>
@@ -158,7 +158,7 @@ const OrderInvoices = ({
         {shouldRenderInvoiceSectionLoading ? (
           <View style={localStyles.detailsLoadingState}>
             <Text style={localStyles.detailsLoadingText}>
-              {global.t?.t('orders', 'label', 'loading') || 'Carregando invoices...'}
+              {translateOrderText('label', 'loading', 'Carregando faturas...')}
             </Text>
           </View>
         ) : (

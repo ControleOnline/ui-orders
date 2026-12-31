@@ -17,8 +17,10 @@ import useOrderDetailsProductDisplay from './orderDetails/useOrderDetailsProduct
 import useOrderDetailsSummaryLabels from './orderDetails/useOrderDetailsSummaryLabels'
 import useOrderDetailsRenderers from './orderDetails/useOrderDetailsRenderers'
 import OrderDetailsView from './orderDetails/OrderDetailsView'
+import {translateOrderText} from '../../../utils/orderDetailsPresentation'
 
-const OrderDetails = ({ route, navigation }) => {
+// Shared controller of the sale and purchase details; `ContentComponent` is the body of each order type.
+const OrderDetails = ({ route, navigation, ContentComponent }) => {
   const bootstrap = useOrderDetailsBootstrap({ route, navigation })
   const {
     appType,
@@ -197,7 +199,7 @@ const OrderDetails = ({ route, navigation }) => {
   })
 
   const canAddProductsToOrder = canMutateOrderProducts
-  const addProductsButtonLabel = global.t?.t('orders', 'button', 'addProducts') || 'Adicionar produtos'
+  const addProductsButtonLabel = translateOrderText('button', 'addProducts', 'Adicionar produtos')
 
   const {
     productSearchText,
@@ -366,9 +368,13 @@ const OrderDetails = ({ route, navigation }) => {
     topBarOrderId,
     itemId: item?.id,
     orderParamId: orderParam?.id,
+    orderType: item?.orderType || orderParam?.orderType,
   })
 
   const renderers = useOrderDetailsRenderers({
+    ContentComponent,
+    purchaseSupplier: item?.provider?.name ? item.provider : orderParam?.provider || item?.provider,
+    localOrderTotal,
     canMutateOrderProducts,
     confirmRemoveItemId,
     setConfirmRemoveItemId,

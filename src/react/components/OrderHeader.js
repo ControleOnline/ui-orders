@@ -11,6 +11,7 @@ import OrderCardHeader from './OrderCardHeader'
 import createStyles from './OrderHeader.styles'
 import {resolveOrderPartyName} from '../utils/orderHistoryQuery'
 import {translatePurchaseLabel} from '../utils/purchaseLabels'
+import {translateOrderStatusText} from '../utils/orderDetailsPresentation'
 
 const normalizeText = value => String(value || '').trim()
 const buildOrderHeaderPalette = themeColors => ({
@@ -373,7 +374,12 @@ const OrderHeader = ({
       ]}
       status={
         showStatus
-          ? {label: displayedStatus.labelUpper, color: statusColor}
+          ? {
+              label: orderType === 'purchase'
+                ? translateOrderStatusText(displayedStatus.label).toUpperCase()
+                : displayedStatus.labelUpper,
+              color: statusColor,
+            }
           : null
       }
       statusBadgeStyle={[
@@ -417,7 +423,7 @@ const OrderHeader = ({
             </Text>
           </View>
         ) : showPricing && displayPrice > 0 ? (
-          <Text style={[styles.priceText, priceStyle]}>
+          <Text style={[styles.priceText, priceStyle]} numberOfLines={1}>
             {Formatter.formatMoney(displayPrice)}
           </Text>
         ) : null
