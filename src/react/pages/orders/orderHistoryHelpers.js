@@ -59,7 +59,8 @@ export const resolveDateRangeFilter = value => {
   if (!value || typeof value !== 'object') return {};
   const shortcut = value.shortcut || value.value || 'all';
   const customRange = value.customRange || { from: '', to: '' };
-  const dateRange = getDateRange(shortcut, customRange, { relativeMode: 'rolling', useCurrentMoment: true });
+  // Ends at the end of the day, not "now": the page stays open and must list the orders that arrive later.
+  const dateRange = getDateRange(shortcut, customRange, { relativeMode: 'rolling' });
   return { after: dateRange?.after || '', before: dateRange?.before || '' };
 };
 
