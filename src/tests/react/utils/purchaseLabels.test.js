@@ -4,6 +4,7 @@ const test = require('node:test');
 const {
   PURCHASE_LABEL_FALLBACKS,
   isFormattedKey,
+  resolveSearchPlaceholderKey,
   translatePurchaseLabel,
 } = require('../../../react/utils/purchaseLabels');
 
@@ -35,4 +36,17 @@ test('every purchase tab text has a pt-BR fallback', () => {
 
 test('without a translator the fallback is used', () => {
   assert.equal(translatePurchaseLabel('tryAgain', null), 'Tentar de novo');
+});
+
+test('narrow screens get the short search placeholder so it is never cut mid-letter', () => {
+  assert.equal(resolveSearchPlaceholderKey(true, 360), 'searchShortPlaceholder');
+  assert.equal(resolveSearchPlaceholderKey(false, 390), 'searchShortPlaceholder');
+  assert.equal(translatePurchaseLabel(resolveSearchPlaceholderKey(true, 390), null), 'Buscar');
+});
+
+test('wide screens keep the descriptive search placeholder per tab', () => {
+  assert.equal(resolveSearchPlaceholderKey(true, 1440), 'searchPurchasesPlaceholder');
+  assert.equal(resolveSearchPlaceholderKey(false, 1440), 'searchOrdersPlaceholder');
+  // Unknown width (first render on some platforms) falls back to the descriptive text.
+  assert.equal(resolveSearchPlaceholderKey(true, 0), 'searchPurchasesPlaceholder');
 });
