@@ -20,6 +20,7 @@ export const PURCHASE_LABEL_FALLBACKS = Object.freeze({
   newOrder: 'Novo pedido',
   searchPurchasesPlaceholder: 'ID ou fornecedor',
   searchOrdersPlaceholder: 'Buscar por ID ou cliente',
+  searchShortPlaceholder: 'Buscar',
 });
 
 const compactKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -35,4 +36,13 @@ export const translatePurchaseLabel = (key, translator = global.t) => {
   const fallback = PURCHASE_LABEL_FALLBACKS[key];
   if (!isFormattedKey(value, key)) return String(value).trim();
   return fallback ?? String(value ?? '').trim();
+};
+
+// Narrow screens cut the long search placeholder mid-letter ("ID ou fornecedc" at 390 px, ui-orders#98),
+// so below this width the search field gets the short placeholder, like addShortLabel does for the add button.
+export const SEARCH_SHORT_PLACEHOLDER_MAX_WIDTH = 768;
+
+export const resolveSearchPlaceholderKey = (isPurchaseTab, screenWidth) => {
+  if (Number(screenWidth) > 0 && Number(screenWidth) < SEARCH_SHORT_PLACEHOLDER_MAX_WIDTH) return 'searchShortPlaceholder';
+  return isPurchaseTab ? 'searchPurchasesPlaceholder' : 'searchOrdersPlaceholder';
 };
