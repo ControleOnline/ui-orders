@@ -41,6 +41,10 @@ jest.mock('@controleonline/ui-orders/src/react/pages/orders/sales/orderDetails',
   React.createElement('sale-order-details', null),
 )
 
+jest.mock('@controleonline/ui-orders/src/react/pages/orders/purchase/PurchaseOrderDetails', () => () =>
+  React.createElement('purchase-order-details', null),
+)
+
 jest.mock('@controleonline/ui-logistic/src/react/pages/orders/OrderLogisticsPage', () => () =>
   React.createElement('delivery-order-details', null),
 )
@@ -223,5 +227,25 @@ describe('OrderDetailsPage', () => {
         title: 'Pedido',
       }),
     )
+  })
+  it('opens the purchase detail for a purchase and the sale detail for a sale', async () => {
+    for (const [id, orderType, screen] of [
+      [74545, 'purchase', 'purchase-order-details'],
+      [74546, 'sale', 'sale-order-details'],
+    ]) {
+      mockOrder = {id, orderType, orderProducts: []}
+      const renderer = require('react-test-renderer')
+      React.useEffect = originalUseEffect
+      let tree
+      await renderer.act(async () => {
+        tree = renderer.create(React.createElement(OrderDetailsPage, {
+          navigation: {setOptions: jest.fn()},
+          route: {params: {id}},
+        }))
+      })
+
+      expect(JSON.stringify(tree.toJSON())).toContain(screen)
+      React.useEffect = effect => effect()
+    }
   })
 })

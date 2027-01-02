@@ -7,12 +7,12 @@ import {
   TextInput,
 } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialIcons'
+import {translateOrderText} from '../../../../utils/orderDetailsPresentation'
 import { InlineLoadingText } from './InlineLoadingText'
-import {resolveOrderPartyName} from '../../../../utils/orderHistoryQuery'
-import {translatePurchaseLabel} from '../../../../utils/purchaseLabels'
+import OrderTotalCard from './OrderTotalCard'
 
 /**
- * KDS / mobile order layout content for OrderDetails.
+ * Body of the SALE order details (KDS / mobile layout). Purchases use PurchaseOrderDetailsContent.
  */
 export default function OrderDetailsKdsContent({
   localStyles,
@@ -20,7 +20,6 @@ export default function OrderDetailsKdsContent({
   mobileOrderBottomSpacing,
   isPosSelfServiceOperationMode,
   shouldShowOrderPartyDetails,
-  isPurchaseOrder,
   item,
   orderParam,
   orderCustomerName,
@@ -50,14 +49,6 @@ export default function OrderDetailsKdsContent({
   selectedOrderClientIri,
   showBaseOrderObservationCard,
 }) {
-  // On a purchase the client is the company itself: the supplier is the provider (ui-orders#98).
-  const purchaseSupplierName = isPurchaseOrder
-    ? resolveOrderPartyName(
-      {orderType: 'purchase', provider: item?.provider?.name ? item.provider : orderParam?.provider || item?.provider},
-      translatePurchaseLabel('supplierPending'),
-    )
-    : ''
-
   return (
 <ScrollView
   contentContainerStyle={[
@@ -71,20 +62,17 @@ export default function OrderDetailsKdsContent({
     <View style={localStyles.mobileInfoCard}>
       <View style={localStyles.mobileInfoHeader}>
         <View style={localStyles.mobileInfoIconWrap}>
-          <Icon name={isPurchaseOrder ? 'local-shipping' : 'person'} size={16} color={ppcColors.accentInfo} />
+          <Icon name="person" size={16} color={ppcColors.accentInfo} />
         </View>
         <View style={localStyles.mobileInfoTextWrap}>
-          <Text style={localStyles.mobileInfoLabel}>{isPurchaseOrder ? global.t?.t('orders', 'label', 'supplier') : global.t?.t('orders', 'label', 'customer')}</Text>
+          <Text style={localStyles.mobileInfoLabel}>{translateOrderText('label', 'customer', 'Cliente')}</Text>
           <Text style={localStyles.mobileInfoTitle}>
-            {isPurchaseOrder
-              ? (purchaseSupplierName || global.t?.t('orders', 'message', 'supplierNotInformed'))
-              : (orderCustomerName || global.t?.t('orders', 'message', 'customerNotIdentified'))
-            }
+            {orderCustomerName || translateOrderText('message', 'customerNotIdentified', 'Cliente não identificado')}
           </Text>
-          {!isPurchaseOrder && !!orderCustomerPhone && (
+          {!!orderCustomerPhone && (
             <Text style={localStyles.mobileInfoSubtitle}>{orderCustomerPhone}</Text>
           )}
-          {!isPurchaseOrder && !!localOrderCustomerDocument && (
+          {!!localOrderCustomerDocument && (
             <Text style={localStyles.mobileInfoSubtitle}>
               {orderCustomerDocumentLabel}: {localOrderCustomerDocument}
             </Text>
@@ -92,7 +80,7 @@ export default function OrderDetailsKdsContent({
         </View>
       </View>
 
-      {!isPurchaseOrder && canEditItems && (
+      {canEditItems && (
         <View style={localStyles.inlineActionRow}>
           <TouchableOpacity
             onPress={openCustomerModal}
@@ -126,7 +114,7 @@ export default function OrderDetailsKdsContent({
         </View>
       )}
 
-      {!isPurchaseOrder && shouldShowOrderAddress && canEditItems && (
+      {shouldShowOrderAddress && canEditItems && (
         <View style={localStyles.inlineActionRow}>
           <TouchableOpacity
             onPress={openAddressModal}
@@ -152,7 +140,7 @@ export default function OrderDetailsKdsContent({
         </View>
       )}
 
-      {!isPurchaseOrder && showBaseOrderObservationCard && (
+      {showBaseOrderObservationCard && (
         <View style={localStyles.mobileNoteCard}>
           <View style={localStyles.mobileNoteHeader}>
             <Icon name="info" size={14} color={ppcColors.accent} />
@@ -253,35 +241,12 @@ export default function OrderDetailsKdsContent({
   )}
 
   {shouldShowInlineOrderTotal && (
-    <View style={localStyles.mobileCompactSummaryCard}>
-      <View style={localStyles.mobileCompactSummaryGrid}>
-        <View
-          accessible
-          accessibilityLabel={compactOrderSummary.accessibilityLabel}
-          style={localStyles.mobileCompactSummaryItem}
-        >
-          <View
-            style={[
-              localStyles.mobileCompactSummaryTopRow,
-              {justifyContent: 'flex-end'},
-            ]}
-          >
-            <View style={localStyles.mobileCompactSummaryMetric}>
-              <Icon name="payments" size={15} color={ppcColors.accentInfo} />
-              <Text
-                style={[
-                  localStyles.mobileCompactSummaryValue,
-                  localStyles.mobileCompactSummaryValueStrong,
-                ]}
-                numberOfLines={1}
-              >
-                {compactOrderSummary.totalValue}
-              </Text>
-            </View>
-          </View>
-        </View>
-      </View>
-    </View>
+    <OrderTotalCard
+      localStyles={localStyles}
+      ppcColors={ppcColors}
+      value={compactOrderSummary.totalValue}
+      accessibilityLabel={compactOrderSummary.accessibilityLabel}
+    />
   )}
 
   <View style={localStyles.mobileInfoCard}>

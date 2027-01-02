@@ -13,6 +13,7 @@ import {
   resolveMarketplaceInvoicePresentation,
   resolveMarketplaceReceivableAmount,
 } from '../orderMarketplaceFinancialPresentation'
+import {isPurchaseOrderType} from '../../../../utils/orderDetailsPresentation'
 import { shouldRenderOrderDetailsInlineTotal } from '../orderDetailsPaymentBar'
 
 import {
@@ -68,6 +69,7 @@ export default function useOrderDetailsFinancials({
     [mainCompany, item?.provider, orderParam?.provider],
   )
   const notInformedLabel = global.t?.t('orders', 'label', 'notInformed')
+  const invoiceWord = isPurchaseOrderType(item || orderParam) ? 'Fatura' : 'Invoice'
   const localInvoiceCards = useMemo(
     () => activeLocalInvoices
       .map(invoice => {
@@ -86,9 +88,9 @@ export default function useOrderDetailsFinancials({
           id: invoiceId || `${title}-${invoice?.invoice_date || invoice?.dueDate || 'local'}`,
           invoiceId,
           invoice,
-          invoiceLinkLabel: invoiceId ? `Invoice #${invoiceId}` : '',
+          invoiceLinkLabel: invoiceId ? `${invoiceWord} #${invoiceId}` : '',
           title,
-          subtitle: invoiceId && title !== `Invoice #${invoiceId}` ? `Invoice #${invoiceId}` : '',
+          subtitle: invoiceId && title !== `Invoice #${invoiceId}` ? `${invoiceWord} #${invoiceId}` : '',
           amount: invoiceAmount,
           descriptionLabel:
             marketplacePresentation?.description ||
@@ -123,7 +125,7 @@ export default function useOrderDetailsFinancials({
 
         return Number(right?.invoiceId || 0) - Number(left?.invoiceId || 0)
       }),
-    [activeLocalInvoices, localFinancialCompanyId, notInformedLabel],
+    [activeLocalInvoices, localFinancialCompanyId, notInformedLabel, invoiceWord],
   )
   const localPaidAmount = useMemo(
     () => activeLocalInvoices.reduce((sum, invoice) => {

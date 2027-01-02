@@ -18,6 +18,7 @@ import {
   needsDetailedOrderProductsFetch,
 } from '@controleonline/ui-orders/src/react/utils/orderProductsFetchPolicy'
 
+import {translateOrderText} from '../../../utils/orderDetailsPresentation'
 import useOrderDetailsVisuals from './useOrderDetailsVisuals'
 
 import {
@@ -398,7 +399,7 @@ const OrderItemsTab = ({
     <View style={localStyles.detailsTabStack}>
       <View style={inlineStyle_2116_14}>
         <Text style={[localStyles.mobileProductsTitle, {flex: 1}]}>
-          {global.t?.t('orders', 'title', 'orderItems')}
+          {translateOrderText('title', 'orderItems', 'Itens do pedido')}
         </Text>
         {canAddProductsToOrder && !detailsVariant && (
           <TouchableOpacity
@@ -440,7 +441,7 @@ const OrderItemsTab = ({
             <Text style={localStyles.detailsLoadingText}>
               {hasFallbackFetchError
                 ? 'Não foi possível carregar os itens completos. Volte e tente novamente.'
-                : global.t?.t('orders', 'label', 'loading') || 'Carregando itens...'}
+                : translateOrderText('label', 'loading', 'Carregando itens...')}
             </Text>
           </View>
         ) : (

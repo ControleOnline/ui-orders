@@ -3,7 +3,6 @@ import OrderTopBarActions from '@controleonline/ui-orders/src/react/pages/orders
 import OrderStackedTopBar from '@controleonline/ui-orders/src/react/pages/orders/sales/components/OrderStackedTopBar'
 import OrderHeader from '@controleonline/ui-orders/src/react/components/OrderHeader'
 import { Text, View } from 'react-native'
-import { getOwnedBottomBarOffset } from '@controleonline/ui-layout/src/react/utils/posBottomNavigation'
 import OrderDetailsProductActions from './OrderDetailsProductActions'
 import OrderDetailsInvoiceCards from './OrderDetailsInvoiceCards'
 import OrderDetailsKdsContent from './OrderDetailsKdsContent'
@@ -12,9 +11,13 @@ import OrderInvoices from '../OrderInvoices'
 import { buildOrderSummaryData } from './buildOrderSummaryData'
 import Formatter from '@controleonline/ui-common/src/utils/formatter'
 import {resolveOrderTopBarButtons} from './resolveOrderTopBarButtons'
+import {translateOrderText} from '../../../../utils/orderDetailsPresentation'
 
 export default function useOrderDetailsRenderers(p) {
   const {
+    ContentComponent = OrderDetailsKdsContent,
+    purchaseSupplier,
+    localOrderTotal,
     canMutateOrderProducts,
     confirmRemoveItemId,
     setConfirmRemoveItemId,
@@ -27,9 +30,7 @@ export default function useOrderDetailsRenderers(p) {
     ppcColors,
     viewportWidth,
     useUnifiedKdsLayout,
-    shouldShowBottomNavigation,
     insets,
-    shouldShowMobilePaymentBar,
     topBarOrderId,
     canShowDebugActions,
     isKds,
@@ -40,6 +41,7 @@ export default function useOrderDetailsRenderers(p) {
     isWaiterMode,
     handleOrderLogistics,
     handleOrderNf,
+    handleOpenFinancialDetails,
     handleOrderAttachments,
     handleOrderTools,
     handleOrderLogs,
@@ -144,16 +146,15 @@ export default function useOrderDetailsRenderers(p) {
 
   const isCompactMobileViewport = viewportWidth < 360
   const shouldStackHeaderActions = useUnifiedKdsLayout && viewportWidth <= 600
-  const mobileBottomCartOffset = getOwnedBottomBarOffset({
-    hasBottomNavigation: shouldShowBottomNavigation,
-    bottomInset: insets?.bottom,
-  })
-  const mobileOrderBottomSpacing = shouldShowMobilePaymentBar
-    ? (isCompactMobileViewport ? 148 : 132)
-    : 24
+  // The payment bar is a footer below the scroll, so no room has to be reserved for it.
+  const mobileOrderBottomSpacing = 24
   const topBarButtons = useMemo(
-    () => resolveOrderTopBarButtons({canShowDebugActions, topBarOrderId}),
-    [canShowDebugActions, topBarOrderId],
+    () => resolveOrderTopBarButtons({
+      canShowDebugActions,
+      topBarOrderId,
+      showInvoices: !isKds && !isTvDisplay,
+    }),
+    [canShowDebugActions, topBarOrderId, isKds, isTvDisplay],
   )
   const topBarPrintJob = {type: 'order', orderId: topBarOrderId}
   const topBarPrinterSelection = isKds
@@ -184,10 +185,12 @@ export default function useOrderDetailsRenderers(p) {
         onPressTools={handleOrderTools}
         onPressLogs={handleOrderLogs}
         onPressNf={handleOrderNf}
+        onPressInvoices={handleOpenFinancialDetails}
         logisticsDisabled={!topBarOrderId}
         attachmentsDisabled={!topBarOrderId}
         logsDisabled={!topBarOrderId}
         nfDisabled={!topBarOrderId}
+        invoicesDisabled={!topBarOrderId}
       />
     ),
     [
@@ -196,6 +199,7 @@ export default function useOrderDetailsRenderers(p) {
       handleOrderAttachments,
       handleOrderLogistics,
       handleOrderNf,
+      handleOpenFinancialDetails,
       isWaiterMode,
       isKds,
       isTvDisplay,
@@ -228,10 +232,12 @@ export default function useOrderDetailsRenderers(p) {
       onPressTools={handleOrderTools}
       onPressLogs={handleOrderLogs}
       onPressNf={handleOrderNf}
+      onPressInvoices={handleOpenFinancialDetails}
       logisticsDisabled={!topBarOrderId}
       attachmentsDisabled={!topBarOrderId}
       logsDisabled={!topBarOrderId}
       nfDisabled={!topBarOrderId}
+      invoicesDisabled={!topBarOrderId}
       showActions={!shouldHideCompactTopBarActions}
     />
   ), [
@@ -241,6 +247,7 @@ export default function useOrderDetailsRenderers(p) {
     handleOrderAttachments,
     handleOrderLogistics,
     handleOrderNf,
+    handleOpenFinancialDetails,
     isTvDisplay,
     navigation,
     orderHeaderActionProps,
@@ -253,7 +260,7 @@ export default function useOrderDetailsRenderers(p) {
 
   const orderPageTitle = useUnifiedKdsLayout
     ? ''
-    : global.t?.t('orders', 'title', 'order') || 'Pedido'
+    : translateOrderText('title', 'order', 'Pedido')
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -431,7 +438,9 @@ export default function useOrderDetailsRenderers(p) {
     Formatter,
   })
   const renderKdsMobileContent = () => (
-    <OrderDetailsKdsContent
+    <ContentComponent
+      purchaseSupplier={purchaseSupplier}
+      localOrderTotal={localOrderTotal}
       localStyles={localStyles}
       ppcColors={ppcColors}
       mobileOrderBottomSpacing={mobileOrderBottomSpacing}
@@ -477,7 +486,6 @@ export default function useOrderDetailsRenderers(p) {
     renderOrderProductActions,
     isCompactMobileViewport,
     shouldStackHeaderActions,
-    mobileBottomCartOffset,
     mobileOrderBottomSpacing,
     topBarButtons,
     topBarPrintJob,

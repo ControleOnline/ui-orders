@@ -13,6 +13,10 @@ export const resolveOrderDetailsScreenType = orderOrParams => {
     return 'delivery'
   }
 
+  if (orderType === 'purchase') {
+    return 'purchase'
+  }
+
   if (orderType === 'sale' || orderType === 'cart') {
     return 'sale'
   }
