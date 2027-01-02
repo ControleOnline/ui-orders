@@ -83,6 +83,8 @@ test('purchase supplier comes from the provider, never from the client', () => {
   );
 });
 
+// OrderHeader resolves its party name through this helper; CI runs only node:test files, so the
+// supplier-vs-company header rule is covered here instead of the Jest OrderHeader test (ui-orders#98).
 test('order party is the provider on purchases and the client on the other orders', () => {
   const order = {client: {id: 1, name: 'Company'}, provider: {id: 2, name: 'Supplier'}};
   assert.equal(resolveOrderPartyName({...order, orderType: 'purchase'}, 'Pending'), 'Supplier');
